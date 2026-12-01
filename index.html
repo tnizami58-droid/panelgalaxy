@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b7a75">
+<title>Panel Galaxy Store</title>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--ghee:#fbf7ec;--ghee2:#f2ecd9;--ink:#0e2a2e;--mut:#5f7a7d;--em:#0fa37f;--teal:#0b7a75;--sky:#4cc3f0;--mint:#c3f2e0;--gold:#e3b04b;--red:#e5383b;--card:#ffffffd9;--line:#e3ebe0;--sh:0 10px 30px -12px #0b7a7545}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+body{font-family:'Hind Siliguri',system-ui,sans-serif;color:var(--ink);background:var(--ghee);min-height:100vh;padding-bottom:120px;overflow-x:hidden}
+button{font:inherit;cursor:pointer;border:0;color:inherit}
+.num{font-family:'Sora','Hind Siliguri',sans-serif}
+/* aurora background */
+.aur{position:fixed;inset:0;z-index:-1;overflow:hidden;background:linear-gradient(180deg,#fdfaf0,#f4f1e0)}
+.aur i{position:absolute;border-radius:50%;filter:blur(70px);opacity:.55;animation:fl 14s ease-in-out infinite alternate}
+.aur i:nth-child(1){width:340px;height:340px;background:var(--sky);top:-90px;right:-80px}
+.aur i:nth-child(2){width:320px;height:320px;background:#8fe8c6;top:40%;left:-120px;animation-delay:-5s}
+.aur i:nth-child(3){width:260px;height:260px;background:#ffe6a3;bottom:-60px;right:-40px;animation-delay:-9s;opacity:.45}
+@keyframes fl{to{transform:translate(40px,50px) scale(1.15)}}
+.wrap{max-width:560px;margin:auto;padding:0 14px}
+/* header */
+header{position:sticky;top:0;z-index:20;padding-top:env(safe-area-inset-top,0);background:#fbf7ecc7;backdrop-filter:blur(16px) saturate(1.4);border-bottom:1px solid #0b7a7514}
+.hd{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;max-width:560px;margin:auto}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.logo{width:42px;height:42px;border-radius:13px;object-fit:cover;flex:none;display:grid;place-items:center;color:#fff;font:800 15px Sora;background:linear-gradient(135deg,var(--teal),var(--em) 60%,var(--sky));box-shadow:0 6px 16px -4px #0fa37f80,inset 0 1px 0 #ffffff70}
+.bt{min-width:0}.bt b{display:block;font:700 15px Sora,'Hind Siliguri';white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.2px}
+.bt small{color:var(--mut);font-size:11.5px}
+.wal{display:flex;align-items:center;gap:8px;padding:4px 4px 4px 12px;border-radius:40px;background:linear-gradient(135deg,#0b7a75,#0fa37f);color:#fff;box-shadow:0 8px 20px -8px #0b7a75a0}
+.wal .c{width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#fff3c4,var(--gold));display:grid;place-items:center;font-size:12px;color:#7a5200;font-weight:800}
+.wal b{font:700 15px Sora;min-width:20px}
+.wal button{background:#fff;color:var(--teal);border-radius:30px;padding:7px 13px;font-weight:700;font-size:13px}
+.wal button:active{transform:scale(.95)}
+/* hero slider */
+.sl{position:relative;margin:16px 0 8px;border-radius:24px;overflow:hidden;aspect-ratio:16/8.2;box-shadow:var(--sh);touch-action:pan-y}
+.tr{display:flex;height:100%;transition:transform .7s cubic-bezier(.65,0,.2,1)}
+.bn{flex:0 0 100%;height:100%;position:relative;cursor:pointer;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;padding:18px;color:#fff}
+.bn:nth-child(3n+1){background:linear-gradient(135deg,#075e63,#0fa37f 65%,#6fe0b5)}
+.bn:nth-child(3n+2){background:linear-gradient(135deg,#0a5f8f,#2aa9df 65%,#8be0f5)}
+.bn:nth-child(3n){background:linear-gradient(135deg,#7a5200,#d9a23a 65%,#ffe08a)}
+.bn img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.bn:before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 85% 15%,#ffffff40,transparent 45%),linear-gradient(0deg,#00000066,transparent 55%)}
+.bn:after{content:"";position:absolute;top:-10%;left:-70%;width:35%;height:120%;background:linear-gradient(100deg,transparent,#ffffffb0,transparent);transform:skewX(-22deg);animation:sw 3.4s ease-in-out infinite}
+@keyframes sw{0%{left:-70%}55%,100%{left:140%}}
+.bn span{position:relative;font:800 22px/1.2 'Hind Siliguri';text-shadow:0 2px 12px #0006;max-width:80%}
+.bn em{position:relative;font-style:normal;font-size:12.5px;opacity:.9;margin-top:4px}
+.dots{position:absolute;bottom:9px;right:14px;display:flex;gap:5px;z-index:2}
+.dots i{width:7px;height:7px;border-radius:9px;background:#ffffff90;transition:.4s}
+.dots i.on{width:22px;background:#fff}
+/* trust strip */
+.tru{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0 18px}
+.tru div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 6px;text-align:center;font-size:12px;font-weight:600;line-height:1.3}
+.tru svg{display:block;margin:0 auto 4px;width:22px;height:22px;stroke:var(--teal);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+h2{font:700 18px Sora,'Hind Siliguri';margin:4px 2px 12px;letter-spacing:-.2px}
+/* products */
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.pc{background:var(--card);border:1px solid #fff;border-radius:22px;overflow:hidden;display:flex;flex-direction:column;box-shadow:var(--sh);animation:up .7s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i)*70ms + 250ms);transition:transform .25s}
+.pc:active{transform:scale(.985)}
+@keyframes up{from{opacity:0;transform:translateY(26px) scale(.96)}}
+.pi{position:relative;aspect-ratio:1/.88;display:grid;place-items:center;font-size:46px;background:radial-gradient(circle at 30% 20%,#d9f7ee,#cfeefa 60%,#e9f6ea)}
+.pi img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pi .g{animation:bob 3s ease-in-out infinite;filter:drop-shadow(0 8px 10px #0b7a7540)}
+@keyframes bob{50%{transform:translateY(-6px) rotate(-3deg)}}
+.hot{position:absolute;top:9px;left:9px;background:linear-gradient(135deg,var(--gold),#f6d37a);color:#5c3d00;font-size:11px;font-weight:800;padding:3px 9px;border-radius:20px;z-index:1}
+.pb{padding:11px 11px 12px;display:flex;flex-direction:column;gap:3px;flex:1}
+.pn{font-weight:700;font-size:15px;line-height:1.25}
+.pp{color:var(--mut);font-size:12.5px}.pp b{color:var(--teal);font:700 14px Sora}
+.buy{position:relative;overflow:hidden;margin-top:9px;background:linear-gradient(135deg,#f0454a,#d62b32);color:#fff;border-radius:13px;padding:10px;font-weight:700;box-shadow:0 8px 16px -6px #e5383b90,inset 0 1px 0 #ffffff50;transition:transform .15s}
+.buy:before{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,#ffffff60,transparent);transform:skewX(-20deg);animation:sw 3s infinite}
+.buy:active{transform:scale(.96)}
+/* inner pages */
+.v{display:none}.v.on{display:block;animation:vin .4s ease both}
+@keyframes vin{from{opacity:0;transform:translateX(18px)}}
+.back{display:inline-flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:30px;padding:8px 15px;margin:16px 0 12px;font-weight:600;font-size:14px}
+.box{background:var(--card);border:1px solid #fff;border-radius:20px;padding:15px;margin-bottom:13px;box-shadow:var(--sh)}
+.top{display:flex;align-items:center;gap:12px}
+.top .pi{width:60px;height:60px;aspect-ratio:auto;border-radius:16px;font-size:28px;flex:none;overflow:hidden}
+.pl{display:flex;justify-content:space-between;align-items:center;width:100%;background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:13px 15px;margin-bottom:10px;text-align:left;transition:.2s;box-shadow:0 4px 14px -8px #0b7a7540}
+.pl:not(.out):active{transform:scale(.98);border-color:var(--em);background:#effbf6}
+.pl.out{opacity:.5;cursor:not-allowed}
+.pl .d{font:700 17px 'Hind Siliguri'}
+.pl .pr{font:800 18px Sora;color:var(--teal)}
+.tag{display:inline-block;font-size:11.5px;border-radius:20px;padding:2px 9px;font-weight:700;margin-top:3px}
+.in{background:#d6f6e7;color:#0a7a4d}.no{background:#ffe1e1;color:#b42318}.wtg{background:#fff0c9;color:#8a5a00}
+.pm{display:flex;align-items:center;gap:12px;width:100%;background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:12px 14px;margin-bottom:10px;font-weight:600;text-align:left;transition:.2s}
+.pm.sel{border-color:var(--em);background:linear-gradient(135deg,#f0fcf7,#eaf8ff);box-shadow:0 8px 20px -10px #0fa37f90}
+.pm .i{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;color:#fff;font:800 13px Sora;flex:none}
+.pm .r{margin-left:auto;width:20px;height:20px;border-radius:50%;border:2px solid #c9d8d2;display:grid;place-items:center}
+.pm.sel .r{border-color:var(--em)}.pm.sel .r:after{content:"";width:10px;height:10px;border-radius:50%;background:var(--em)}
+.bal{margin-left:auto;font-size:12.5px;color:var(--mut);margin-right:8px}
+.cta{position:relative;overflow:hidden;width:100%;background:linear-gradient(135deg,var(--teal),var(--em));color:#fff;border-radius:17px;padding:15px;font-weight:700;font-size:16px;margin-top:6px;box-shadow:0 12px 24px -10px #0b7a75b0,inset 0 1px 0 #ffffff50}
+.cta:active{transform:scale(.98)}
+.cp{background:#e7f6ff;color:#0b6ea2;border-radius:10px;padding:6px 12px;font-weight:700;font-size:12.5px;white-space:nowrap}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;font-size:14px}
+.key{font:700 20px Sora,monospace;background:linear-gradient(135deg,#f0fcf7,#eef9ff);border:1.5px dashed var(--em);border-radius:16px;padding:16px;text-align:center;word-break:break-all;margin:10px 0}
+/* loader & success */
+.orb{position:relative;width:96px;height:96px;margin:26px auto 18px}
+.orb i{position:absolute;inset:0;border-radius:50%;border:4px solid transparent;border-top-color:var(--em);border-right-color:var(--sky);animation:rt 1.1s linear infinite}
+.orb i:nth-child(2){inset:12px;border-top-color:var(--gold);border-right-color:transparent;border-left-color:var(--teal);animation-duration:1.6s;animation-direction:reverse}
+.orb:after{content:"";position:absolute;inset:34px;border-radius:50%;background:radial-gradient(circle,var(--em),var(--teal));animation:pu 1.2s ease-in-out infinite}
+@keyframes rt{to{transform:rotate(360deg)}}@keyframes pu{50%{transform:scale(.6);opacity:.6}}
+.ok{width:84px;height:84px;margin:6px auto 12px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,var(--em),var(--sky));box-shadow:0 0 0 0 #0fa37f70;animation:pop .6s cubic-bezier(.2,1.4,.4,1) both,ring 1.6s .5s ease-out}
+.ok svg{width:42px;height:42px;stroke:#fff;fill:none;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:50;stroke-dashoffset:50;animation:dr .5s .4s forwards}
+@keyframes pop{from{transform:scale(0)}}@keyframes dr{to{stroke-dashoffset:0}}@keyframes ring{to{box-shadow:0 0 0 26px #0fa37f00}}
+.wt{background:linear-gradient(135deg,var(--gold),#f6d37a)}
+/* nav */
+.nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom,0));z-index:30;display:flex;gap:4px;padding:6px;border-radius:40px;background:#0e2a2eeb;backdrop-filter:blur(14px);box-shadow:0 16px 36px -10px #0e2a2e90}
+.nav button{background:transparent;color:#ffffffb0;padding:10px 22px;border-radius:30px;font-weight:600;font-size:14px;display:flex;align-items:center;gap:7px;transition:.25s}
+.nav button.on{background:linear-gradient(135deg,var(--em),var(--sky));color:#fff}
+.nav svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.wa{position:fixed;right:16px;bottom:calc(86px + env(safe-area-inset-bottom,0));width:54px;height:54px;border-radius:50%;background:linear-gradient(135deg,#2fe074,#14b855);display:grid;place-items:center;z-index:30;box-shadow:0 10px 22px -6px #14b855a0;animation:wp 2.4s infinite}
+.wa svg{width:28px;height:28px;fill:#fff}
+@keyframes wp{0%{box-shadow:0 10px 22px -6px #14b855a0,0 0 0 0 #25d36655}70%,100%{box-shadow:0 10px 22px -6px #14b855a0,0 0 0 18px #25d36600}}
+.md{position:fixed;inset:0;background:#0e2a2e80;backdrop-filter:blur(4px);display:none;place-items:center;z-index:50;padding:20px}
+.md.on{display:grid}
+.md>div{background:#fffdf6;border-radius:24px;padding:24px;max-width:330px;width:100%;text-align:center;animation:pop .35s cubic-bezier(.2,1.2,.4,1) both}
+.md .b{display:flex;gap:10px;margin-top:16px}.md .b button{flex:1;padding:12px;border-radius:14px;font-weight:700}
+.toast{position:fixed;top:84px;left:50%;transform:translate(-50%,-10px);background:var(--ink);color:#fff;padding:10px 18px;border-radius:30px;font-size:14px;z-index:60;opacity:0;transition:.3s;pointer-events:none}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.empty{text-align:center;color:var(--mut);padding:34px 0}
+.sk{height:200px;border-radius:22px;background:linear-gradient(90deg,#ffffff80 25%,#ffffffd0 50%,#ffffff80 75%);background-size:200% 100%;animation:sm 1.2s infinite}
+@keyframes sm{to{background-position:-200% 0}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-iteration-count:1!important;transition-duration:.01s!important}}
+</style>
+</head>
+<body>
+<div class="aur"><i></i><i></i><i></i></div>
+<header><div class="hd">
+  <div class="brand"><div id="logo" class="logo">PG</div><div class="bt"><b id="sname">Panel Galaxy Store</b><small>প্রিমিয়াম প্যানেল, ইনস্ট্যান্ট ডেলিভারি</small></div></div>
+  <div class="wal"><span class="c">৳</span><b id="bal">0</b><button id="dep">ডিপোজিট</button></div>
+</div></header>
+
+<main class="wrap">
+ <section id="v-home" class="v on">
+  <div class="sl" id="sl"><div class="tr" id="tr"></div><div class="dots" id="dots"></div></div>
+  <div class="tru">
+   <div><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>ইনস্ট্যান্ট ডেলিভারি</div>
+   <div><svg viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg>নিরাপদ পেমেন্ট</div>
+   <div><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-12 7l-5 1 1-5a8 8 0 1 1 16-3z"/></svg>২৪/৭ সাপোর্ট</div>
+  </div>
+  <h2>আমাদের প্যানেল</h2>
+  <div class="grid" id="grid"><div class="sk"></div><div class="sk"></div></div>
+ </section>
+
+ <section id="v-plans" class="v">
+  <button class="back" onclick="history.back()">← ফিরে যান</button>
+  <div class="box top"><div class="pi" id="pl-img"></div><div><div class="pn" id="pl-name" style="font-size:17px"></div><div class="pp">আপনার মেয়াদ বেছে নিন</div></div></div>
+  <div id="pl-list"></div>
+ </section>
+
+ <section id="v-pay" class="v">
+  <button class="back" onclick="history.back()">← ফিরে যান</button>
+  <div class="box">
+   <div class="row"><span id="pay-name" style="font-weight:600"></span><b class="num" id="pay-price" style="color:var(--teal);font-size:18px"></b></div>
+   <div class="row"><span style="color:var(--mut)">মেয়াদ</span><b id="pay-days"></b></div>
+  </div>
+  <h2>পেমেন্ট মেথড</h2>
+  <div id="pm-list"></div>
+  <div id="pm-extra"></div>
+  <button class="cta" id="pay-go">নিশ্চিত করুন</button>
+ </section>
+
+ <section id="v-load" class="v"><div class="box" style="text-align:center;margin-top:40px;padding:28px 18px"><div class="orb"><i></i><i></i></div><b style="font-size:17px" id="ld-t">পেমেন্ট যাচাই হচ্ছে…</b><div class="pp" style="margin-top:6px">অনুগ্রহ করে অপেক্ষা করুন, পেজ বন্ধ করবেন না</div></div></section>
+
+ <section id="v-done" class="v">
+  <div class="box" style="margin-top:22px;text-align:center" id="done-box"></div>
+  <button class="cta" onclick="goHome()">হোমে যান</button>
+ </section>
+
+ <section id="v-orders" class="v">
+  <h2 style="margin-top:20px">আমার অর্ডার</h2>
+  <div class="box row" style="margin-bottom:13px"><span style="color:var(--mut);font-size:13px;min-width:0;word-break:break-all">ইউজার আইডি: <span class="num" id="my-uid" style="color:var(--ink)"></span></span><button class="cp" id="uid-cp">কপি</button></div>
+  <div id="ord-list"></div>
+ </section>
+</main>
+
+<a class="wa" id="wa" href="#" target="_blank" rel="noopener" aria-label="সাপোর্ট"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15L2 22l5.100-1.300A10 10 0 1 0 12 2zm4.800 13.500c-.2.600-1.200 1.100-1.700 1.200-.5.100-1.100.1-3.100-.7-2.600-1.100-4.200-3.700-4.400-3.900-.1-.2-1-1.400-1-2.600s.6-1.800.9-2.100c.2-.2.500-.3.700-.3h.5c.2 0 .4 0 .5.400l.8 1.900c.1.200.1.400 0 .5l-.4.600c-.1.200-.2.300 0 .5.500.9 1.200 1.600 2 2.100.8.500 1.500.7 1.800.8.200.1.400 0 .5-.1l.8-.9c.2-.2.300-.2.500-.1l1.800.9c.2.100.4.200.4.300.1.200.1.700-.1 1.200z"/></svg></a>
+<nav class="nav"><button id="nh" class="on"><svg viewBox="0 0 24 24"><path d="m3 11 9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>হোম</button><button id="no"><svg viewBox="0 0 24 24"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg>অর্ডার</button></nav>
+<div class="md" id="exit"><div><div style="font-size:38px">👋</div><b style="font-size:18px">ওয়েবসাইট থেকে বের হবেন?</b><div class="b"><button id="ey" style="background:var(--red);color:#fff">হ্যাঁ</button><button id="en" style="background:#e9efe6">না</button></div></div></div>
+<div class="toast" id="toast"></div>
+
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,signInAnonymously} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore,doc,getDoc,setDoc,collection,getDocs,query,where,runTransaction,serverTimestamp,onSnapshot} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig={apiKey:"AIzaSyC_8lC3t09Rl_5rTHVYAzVKKyAuxUmhDIU",authDomain:"tttv-5f75e.firebaseapp.com",projectId:"tttv-5f75e",storageBucket:"tttv-5f75e.firebasestorage.app",messagingSenderId:"959108792013",appId:"1:959108792013:web:79834931a23cb505ed3384",measurementId:"G-YHT0NSCXSP"};
+
+/* Firestore (admin.html এই স্ট্রাকচারেই লেখে):
+   settings/site {name,logo,whatsapp,payLinks{bkash,nagad,rocket},payEnabled{wallet,bkash,nagad,rocket}}
+   banners {img,title,sub,link,order,off} | products {name,img,tag,order,plans[{days,label,price,cost,stock,off,keys[]}]}
+   users/{uid} {balance} | orders {uid,orderId,product,days,label,price,cost,method,status(pending|completed|rejected),key,createdAt} */
+const $=s=>document.querySelector(s);
+const S={uid:null,db:null,settings:{name:"Panel Galaxy Store",payLinks:{},payEnabled:{}},products:[],banners:[],bal:0,p:null,pl:null,m:"wallet",demo:false};
+const DEMO={products:[{id:"d1",name:"Headshot Panel",tag:"HOT",plans:[{days:1,price:20,stock:5,keys:["DEMO-1D-KEY"]},{days:3,price:50,stock:3,keys:["DEMO-3D-KEY"]},{days:7,price:100,stock:0,keys:[]},{days:30,price:300,stock:2,keys:["DEMO-30D-KEY"]}]},{id:"d2",name:"Aimlock Panel",tag:"নতুন",plans:[{days:1,price:30,stock:2,keys:["DEMO-A1"]},{days:7,price:150,stock:4,keys:["DEMO-A7"]}]},{id:"d3",name:"ESP Panel",plans:[{days:3,price:70,stock:2,keys:["DEMO-E3"]}]}],banners:[{title:"বিশেষ অফার চলছে!",sub:"আজই আপনার প্যানেল নিন"},{title:"কিভাবে কিনবেন?",sub:"ভিডিও দেখুন"},{title:"নতুন প্যানেল এসেছে",sub:"স্টক সীমিত"}]};
+
+const toast=t=>{const e=$("#toast");e.textContent=t;e.classList.add("on");setTimeout(()=>e.classList.remove("on"),1800)};
+const copy=async t=>{try{await navigator.clipboard.writeText(t)}catch{const a=document.createElement("textarea");a.value=t;document.body.append(a);a.select();document.execCommand("copy");a.remove()}toast("কপি হয়েছে ✓")};
+window.cpy=copy;
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const dayLabel=d=>d>=30&&d%30==0?d/30+" মাস":(d<1?Math.round(d*24)+" ঘণ্টা":d+" দিন");
+const lb=x=>x.label||dayLabel(x.days);
+const inStock=x=>x.stock>0&&!x.off;
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+
+async function init(){
+  try{
+    const app=initializeApp(firebaseConfig);S.db=getFirestore(app);
+    try{S.uid=(await signInAnonymously(getAuth(app))).user.uid}catch{S.uid=localStorage.pg_uid||(localStorage.pg_uid="u"+Math.random().toString(36).slice(2,12))}
+    const st=await getDoc(doc(S.db,"settings","site"));if(st.exists())S.settings={...S.settings,...st.data()};
+    S.products=(await getDocs(collection(S.db,"products"))).docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.order||0)-(b.order||0));
+    S.banners=(await getDocs(collection(S.db,"banners"))).docs.map(d=>d.data()).filter(b=>!b.off).sort((a,b)=>(a.order||0)-(b.order||0));
+    onSnapshot(doc(S.db,"users",S.uid),d=>{S.bal=d.exists()?d.data().balance||0:0;$("#bal").textContent=S.bal},()=>{});
+  }catch(e){console.warn("Firebase unavailable, demo mode",e)}
+  if(!S.products.length){S.demo=true;S.products=DEMO.products;S.uid=S.uid||"demo";S.bal=+localStorage.pg_bal||200;$("#bal").textContent=S.bal}
+  if(!S.banners.length)S.banners=DEMO.banners;
+  applySettings();renderHome();startSlider();
+  history.replaceState({v:"exit"},"");history.pushState({v:"home"},"");
+}
+function applySettings(){
+  const s=S.settings;$("#sname").textContent=s.name;document.title=s.name;
+  if(s.logo)$("#logo").outerHTML=`<img id="logo" class="logo" src="${esc(s.logo)}" alt="">`;
+  else $("#logo").textContent=(s.name||"PG").split(" ").map(w=>w[0]).join("").slice(0,2).toUpperCase();
+  $("#wa").href=s.whatsapp?(/^https?:/.test(s.whatsapp)?s.whatsapp:"https://wa.me/"+s.whatsapp.replace(/\D/g,"")):"#";
+}
+
+function renderHome(){
+  $("#grid").innerHTML=S.products.map((p,i)=>{const lo=Math.min(...(p.plans?.length?p.plans:[{price:0}]).map(x=>x.price));
+    return `<div class="pc" style="--i:${i}"><div class="pi">${p.tag?`<span class="hot">${esc(p.tag)}</span>`:""}${p.img?`<img src="${esc(p.img)}" alt="">`:'<span class="g">🎮</span>'}</div><div class="pb"><div class="pn">${esc(p.name)}</div><div class="pp">শুরু <b>৳${lo}</b> থেকে</div><button class="buy" data-i="${i}">এখনই কিনুন</button></div></div>`}).join("")||'<div class="empty">এখনো কোনো প্রোডাক্ট নেই</div>';
+  document.querySelectorAll(".buy").forEach(b=>b.onclick=()=>{S.p=S.products[b.dataset.i];go("plans")});
+}
+let si=0,st,sx=null;
+function startSlider(){
+  const n=S.banners.length;
+  $("#tr").innerHTML=S.banners.map((b,i)=>`<div class="bn" data-i="${i}">${b.img?`<img src="${esc(b.img)}" alt="">`:""}<span>${esc(b.title||"")}</span>${b.sub?`<em>${esc(b.sub)}</em>`:""}</div>`).join("");
+  $("#dots").innerHTML=S.banners.map(()=>"<i></i>").join("");
+  const to=k=>{si=(k+n)%n;$("#tr").style.transform=`translateX(-${si*100}%)`;document.querySelectorAll("#dots i").forEach((d,i)=>d.classList.toggle("on",i==si))};
+  const auto=()=>{clearInterval(st);if(n>1)st=setInterval(()=>to(si+1),3800)};
+  to(0);auto();
+  document.querySelectorAll(".bn").forEach(e=>e.onclick=()=>{const l=S.banners[e.dataset.i].link;if(l&&/^https?:\/\//i.test(l))window.open(l,"_blank","noopener")});
+  const sl=$("#sl");
+  sl.ontouchstart=e=>{sx=e.touches[0].clientX};
+  sl.ontouchend=e=>{if(sx==null)return;const d=e.changedTouches[0].clientX-sx;if(Math.abs(d)>40){to(si+(d<0?1:-1));auto()}sx=null};
+}
+
+/* navigation: back = previous step */
+const views=["home","plans","pay","load","done","orders"];
+function show(v){views.forEach(x=>$("#v-"+x).classList.toggle("on",x==v));scrollTo(0,0);
+  $("#nh").classList.toggle("on",v!="orders");$("#no").classList.toggle("on",v=="orders");
+  if(v=="plans")renderPlans();if(v=="pay")renderPay();if(v=="orders")renderOrders()}
+function go(v){history.pushState({v},"");show(v)}
+window.goHome=()=>{S.p=S.pl=null;history.pushState({v:"home"},"");show("home")};
+addEventListener("popstate",e=>{
+  const v=e.state&&e.state.v;
+  if(v=="exit"){$("#exit").classList.add("on");history.pushState({v:"home"},"");show("home")}
+  else if(v=="load"||v=="done"||((v=="plans"||v=="pay")&&!S.p)||(v=="pay"&&!S.pl))show("home");
+  else if(v)show(v);
+});
+$("#en").onclick=()=>$("#exit").classList.remove("on");
+$("#ey").onclick=()=>{$("#exit").classList.remove("on");history.go(-2)};
+$("#nh").onclick=()=>{if(!$("#v-home").classList.contains("on"))goHome()};
+$("#no").onclick=()=>{if(!$("#v-orders").classList.contains("on"))go("orders")};
+$("#dep").onclick=()=>{/* ডিপোজিট ফাংশন পরে যোগ হবে */};
+$("#uid-cp").onclick=()=>copy(S.uid);
+
+function renderPlans(){
+  $("#pl-name").textContent=S.p.name;
+  $("#pl-img").innerHTML=S.p.img?`<img src="${esc(S.p.img)}" alt="">`:"🎮";
+  $("#pl-list").innerHTML=(S.p.plans||[]).map((x,i)=>{const ok=inStock(x);
+    return `<button class="pl ${ok?"":"out"}" data-i="${i}"><span><span class="d">${esc(lb(x))}</span><br><span class="tag ${ok?"in":"no"}">${ok?"ইন স্টক":"স্টক আউট"}</span></span><span class="pr">৳${x.price}</span></button>`}).join("")||'<div class="empty">এই প্রোডাক্টে এখনো কোনো প্ল্যান নেই</div>';
+  document.querySelectorAll(".pl").forEach(b=>b.onclick=()=>{const x=S.p.plans[b.dataset.i];if(inStock(x)){S.pl=x;S.m="wallet";go("pay")}else toast("এই প্ল্যান স্টক আউট")});
+}
+
+const METHODS=[["wallet","ওয়ালেট","#0b7a75","W"],["bkash","বিকাশ","#e2136e","bK"],["nagad","নগদ","#f6921e","Ng"],["rocket","রকেট","#8c3494","Rk"]];
+function renderPay(){
+  const pe=S.settings.payEnabled||{},av=METHODS.filter(m=>pe[m[0]]!==false);
+  if(!av.find(m=>m[0]==S.m))S.m=av[0]?.[0]||"";
+  $("#pay-name").textContent=S.p.name;$("#pay-price").textContent="৳"+S.pl.price;$("#pay-days").textContent=lb(S.pl);
+  $("#pm-list").innerHTML=av.map(m=>`<button class="pm ${S.m==m[0]?"sel":""}" data-m="${m[0]}"><span class="i" style="background:${m[2]}">${m[3]}</span>${m[1]}${m[0]=="wallet"?`<span class="bal">ব্যালেন্স ৳${S.bal}</span>`:'<span style="flex:1"></span>'}<span class="r"></span></button>`).join("")||'<div class="empty">এই মুহূর্তে কোনো পেমেন্ট মেথড চালু নেই</div>';
+  document.querySelectorAll(".pm").forEach(b=>b.onclick=()=>{S.m=b.dataset.m;renderPay()});
+  $("#pm-extra").innerHTML=(!S.m||S.m=="wallet")?"":`<div class="box"><div class="pp" style="margin-bottom:10px">পেমেন্ট পেজ খুলে টাকা পাঠান, তারপর ফিরে এসে নিশ্চিত করুন।</div><button class="cta" id="openpay" style="margin:0;background:linear-gradient(135deg,#0a5f8f,#2aa9df)">${METHODS.find(m=>m[0]==S.m)[1]} পেমেন্ট পেজ খুলুন</button></div>`;
+  if(S.m&&S.m!="wallet")$("#openpay").onclick=()=>{const l=S.settings.payLinks?.[S.m];l?window.open(l+(l.includes("?")?"&":"?")+"amount="+S.pl.price,"_blank","noopener"):toast("পেমেন্ট লিংক সেট করা নেই")};
+  $("#pay-go").style.display=S.m?"":"none";
+  $("#pay-go").textContent=S.m=="wallet"?"ওয়ালেট থেকে পেমেন্ট করুন":"আমি পেমেন্ট করেছি";
+  $("#pay-go").onclick=confirmPay;
+}
+const mkId=()=>"PG"+Date.now().toString(36).toUpperCase().slice(-5)+Math.random().toString(36).slice(2,5).toUpperCase();
+
+/* TODO: আপনার অটো-পে সিস্টেমের কোড পেলে এখানে বসবে; true হলে ভেরিফাইড */
+async function verifyExternalPayment(order){return false}
+
+async function confirmPay(){
+  const oid=mkId(),want=S.pl.days;
+  const steps=["ট্রানজ্যাকশন খোঁজা হচ্ছে…","পেমেন্ট যাচাই হচ্ছে…","পাসওয়ার্ড প্রস্তুত হচ্ছে…"];
+  if(S.m=="wallet"&&S.bal<S.pl.price)return toast("ওয়ালেটে পর্যাপ্ত টাকা নেই");
+  go("load");let k=0;$("#ld-t").textContent=steps[0];const tm=setInterval(()=>$("#ld-t").textContent=steps[++k%3],900);
+  try{
+    if(S.m=="wallet"){
+      let key;
+      if(S.demo){await wait(1800);key=S.pl.keys?.[0]||"DEMO-KEY";S.bal-=S.pl.price;localStorage.pg_bal=S.bal;$("#bal").textContent=S.bal}
+      else key=await runTransaction(S.db,async t=>{
+        const uR=doc(S.db,"users",S.uid),pR=doc(S.db,"products",S.p.id);
+        const u=await t.get(uR),p=await t.get(pR);
+        const plans=p.data().plans,pl=plans.find(x=>x.days===want),b=u.exists()?u.data().balance||0:0;
+        if(!pl)throw new Error("প্ল্যান পাওয়া যায়নি");
+        if(b<pl.price)throw new Error("ব্যালেন্স কম");
+        if(pl.off||!pl.keys?.length)throw new Error("স্টক আউট");
+        const key=pl.keys.shift();pl.stock=pl.keys.length;
+        t.update(pR,{plans});t.set(uR,{balance:b-pl.price},{merge:true});
+        t.set(doc(S.db,"orders",oid),{uid:S.uid,orderId:oid,product:S.p.name,days:pl.days,label:lb(pl),price:pl.price,cost:pl.cost||0,method:"wallet",status:"completed",key,createdAt:serverTimestamp()});
+        return key});
+      S.pl.stock=Math.max(0,S.pl.stock-1);
+      clearInterval(tm);done(oid,key);
+    }else{
+      const order={orderId:oid,product:S.p.name,days:S.pl.days,label:lb(S.pl),price:S.pl.price,cost:S.pl.cost||0,method:S.m};
+      await wait(2400);
+      if(!(await verifyExternalPayment(order))&&!S.demo)try{await setDoc(doc(S.db,"orders",oid),{...order,uid:S.uid,status:"pending",key:"",createdAt:serverTimestamp()})}catch{}
+      clearInterval(tm);done(oid,null);
+    }
+  }catch(e){clearInterval(tm);history.back();toast(e.message||"ব্যর্থ হয়েছে")}
+}
+function done(oid,key){
+  show("done");history.replaceState({v:"done"},"");
+  $("#done-box").innerHTML=`<div class="ok ${key?"":"wt"}">${key?'<svg viewBox="0 0 24 24"><path d="m5 12.500 4.500 4.500L19 7.500"/></svg>':'<span style="font-size:36px">⏳</span>'}</div>
+  <div style="font-weight:800;font-size:19px">${key?"পেমেন্ট সফল!":"পেমেন্ট যাচাই চলছে"}</div>
+  <div class="row" style="margin-top:12px;justify-content:center;gap:12px"><span style="color:var(--mut)">অর্ডার আইডি: <b class="num" style="color:var(--ink)">${oid}</b></span><button class="cp" onclick="cpy('${oid}')">কপি</button></div>
+  ${key?`<div class="pp" style="margin-top:10px">আপনার পাসওয়ার্ড</div><div class="key">${esc(key)}</div><button class="cta" onclick="cpy(this.dataset.k)" data-k="${esc(key)}" style="margin:0">এক ক্লিকে কপি করুন</button>`:`<div class="pp" style="margin-top:10px">ভেরিফাই হলে "অর্ডার" থেকে পাসওয়ার্ড দেখতে পারবেন।</div>`}`;
+}
+
+async function renderOrders(){
+  $("#my-uid").textContent=S.uid||"";
+  const box=$("#ord-list");box.innerHTML='<div class="sk" style="height:110px"></div>';
+  let list=[];
+  if(!S.demo)try{list=(await getDocs(query(collection(S.db,"orders"),where("uid","==",S.uid)))).docs.map(d=>d.data()).sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0))}catch{}
+  const sn={completed:["সম্পন্ন","in"],pending:["পেন্ডিং","wtg"],rejected:["বাতিল","no"]};
+  box.innerHTML=list.map(o=>{const s=sn[o.status]||["পেন্ডিং","wtg"];return `<div class="box"><div class="row"><b>${esc(o.product)} · ${esc(o.label||dayLabel(o.days))}</b><b class="num" style="color:var(--teal)">৳${o.price}</b></div>
+   <div class="row"><span style="color:var(--mut)">আইডি: <span class="num">${esc(o.orderId)}</span></span><button class="cp" onclick="cpy('${esc(o.orderId)}')">কপি</button></div>
+   <div class="row"><span class="tag ${s[1]}" style="margin:0">${s[0]}</span>${o.key?`<button class="cp" data-k="${esc(o.key)}" onclick="cpy(this.dataset.k)">পাসওয়ার্ড কপি</button>`:""}</div></div>`}).join("")||'<div class="empty">📦<br>এখনো কোনো অর্ডার নেই</div>';
+}
+init();
+</script>
+</body>
+</html>
