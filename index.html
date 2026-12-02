@@ -154,6 +154,32 @@ h2{font:700 18px Sora,'Hind Siliguri';margin:4px 2px 12px;letter-spacing:-.2px}
 .pfb{display:flex;align-items:center;gap:12px;width:100%;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:13px 15px;margin-bottom:9px;font-weight:600;text-align:left;text-decoration:none;color:inherit;font-size:15px}
 .pfb:active{transform:scale(.98)}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-iteration-count:1!important;transition-duration:.01s!important}}
+
+/* splash */
+#splash{position:fixed;inset:0;z-index:200;display:grid;place-items:center;background:linear-gradient(180deg,#fdfaf0,#eaf6ee);overflow:hidden;transition:opacity .7s ease,transform .7s ease}
+#splash.out{opacity:0;transform:scale(1.06);pointer-events:none}
+#splash .b1,#splash .b2,#splash .b3{position:absolute;border-radius:50%;filter:blur(70px);animation:fl 6s ease-in-out infinite alternate}
+#splash .b1{width:340px;height:340px;background:var(--sky);top:-90px;right:-80px;opacity:.55}
+#splash .b2{width:320px;height:320px;background:#8fe8c6;bottom:-90px;left:-100px;opacity:.55;animation-delay:-2s}
+#splash .b3{width:240px;height:240px;background:#ffe6a3;top:42%;right:-60px;opacity:.45;animation-delay:-4s}
+.sp-in{position:relative;text-align:center;padding:24px;width:100%;max-width:340px}
+.sp-lg{position:relative;width:112px;height:112px;margin:0 auto 22px;animation:spIn .9s cubic-bezier(.2,1.3,.4,1) both}
+.sp-lg i{position:absolute;inset:-12px;border-radius:50%;border:3px solid transparent;border-top-color:var(--em);border-right-color:var(--sky);animation:rt 1.4s linear infinite}
+.sp-lg i+i{inset:-22px;border-top-color:var(--gold);border-right-color:transparent;border-left-color:var(--teal);animation-duration:2.2s;animation-direction:reverse;opacity:.8}
+.sp-lg div{position:relative;width:100%;height:100%;border-radius:32px;display:grid;place-items:center;overflow:hidden;color:#fff;font:800 38px Sora;background:linear-gradient(135deg,var(--teal),var(--em) 60%,var(--sky));box-shadow:0 22px 44px -14px #0fa37fa0,inset 0 1px 0 #ffffff80;animation:bob 3s ease-in-out infinite}
+.sp-lg div:after{content:"";position:absolute;top:-10%;left:-70%;width:35%;height:120%;background:linear-gradient(100deg,transparent,#ffffffb0,transparent);transform:skewX(-22deg);animation:sw 2.2s ease-in-out infinite}
+.sp-lg img{width:100%;height:100%;object-fit:cover}
+.sp-n{font:800 26px Sora,'Hind Siliguri';letter-spacing:-.4px;animation:spUp .8s .35s cubic-bezier(.2,.8,.2,1) both}
+.sp-t{color:var(--mut);font-size:14px;margin-top:6px;animation:spUp .8s .55s cubic-bezier(.2,.8,.2,1) both}
+.sp-bar{height:6px;border-radius:6px;background:#0b7a7519;margin:26px auto 12px;max-width:230px;overflow:hidden;animation:spUp .8s .7s both}
+.sp-bar b{display:block;height:100%;width:0;border-radius:6px;background:linear-gradient(90deg,var(--teal),var(--em),var(--sky));animation:spBar 3.6s cubic-bezier(.3,.7,.3,1) forwards;transition:width .35s ease}
+.sp-d{display:flex;gap:6px;justify-content:center;animation:spUp .8s .9s both}
+.sp-d s{width:8px;height:8px;border-radius:50%;background:var(--em);animation:spDot 1s ease-in-out infinite}
+.sp-d s:nth-child(2){animation-delay:.15s;background:var(--sky)}.sp-d s:nth-child(3){animation-delay:.3s;background:var(--gold)}
+@keyframes spIn{from{opacity:0;transform:scale(.3) rotate(-25deg)}}
+@keyframes spUp{from{opacity:0;transform:translateY(18px)}}
+@keyframes spBar{from{width:0}to{width:92%}}
+@keyframes spDot{0%,100%{transform:translateY(0);opacity:.5}50%{transform:translateY(-8px);opacity:1}}
 </style>
 </head>
 <body>
@@ -232,6 +258,12 @@ h2{font:700 18px Sora,'Hind Siliguri';margin:4px 2px 12px;letter-spacing:-.2px}
 <div class="md" id="exit"><div><div style="font-size:38px">👋</div><b style="font-size:18px">ওয়েবসাইট থেকে বের হবেন?</b><div class="b"><button id="ey" style="background:var(--red);color:#fff">হ্যাঁ</button><button id="en" style="background:#e9efe6">না</button></div></div></div>
 <div class="md" id="depmd"><div><div style="font-size:34px">💰</div><b style="font-size:18px">ডিপোজিট করুন</b><div class="pp" style="margin:6px 0 10px">কত টাকা যোগ করবেন? (সর্বনিম্ন ৳১০)</div><input id="dep-amt" type="number" inputmode="numeric" min="10" max="50000" placeholder="যেমন: 100" style="width:100%;font:inherit;border:1.5px solid var(--line);border-radius:14px;padding:12px;text-align:center"><div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:10px" id="dep-chips"></div><div class="b"><button id="dep-no" style="background:#e9efe6">বাতিল</button><button id="dep-go" style="background:linear-gradient(135deg,var(--teal),var(--em));color:#fff">এগিয়ে যান</button></div></div></div>
 <div class="toast" id="toast"></div>
+<div id="splash"><i class="b1"></i><i class="b2"></i><i class="b3"></i>
+ <div class="sp-in"><div class="sp-lg"><i></i><i></i><div id="sp-logo">PG</div></div>
+  <div class="sp-n" id="sp-name">Panel Galaxy Store</div>
+  <div class="sp-t">প্রিমিয়াম প্যানেল, ইনস্ট্যান্ট ডেলিভারি</div>
+  <div class="sp-bar"><b id="sp-bar"></b></div>
+  <div class="sp-d"><s></s><s></s><s></s></div></div></div>
 
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
@@ -256,6 +288,23 @@ const lb=x=>x.label||dayLabel(x.days);
 const inStock=x=>x.stock>0&&!x.off;
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 
+/* স্প্ল্যাশ: ডেটা + সব ছবি + ফন্ট লোড হওয়া পর্যন্ত চলে (কমপক্ষে SPLASH_MIN, সর্বোচ্চ SPLASH_MAX) */
+const T0=Date.now(),SPLASH_MIN=3800,SPLASH_MAX=9000;
+const preloadImgs=urls=>Promise.all([...new Set(urls.filter(u=>u&&/^(https?:|data:|\/)/i.test(u)))].map(u=>new Promise(r=>{const i=new Image();i.onload=i.onerror=()=>r();i.src=u})));
+let splashDone=false;
+async function hideSplash(){
+  if(splashDone)return;splashDone=true;
+  const sp=$("#splash");if(!sp)return;
+  try{
+    const urls=[S.settings.logo,...S.products.map(p=>p.img),...S.banners.map(b=>b.img)];
+    await Promise.race([Promise.all([preloadImgs(urls),document.fonts&&document.fonts.ready]),wait(Math.max(0,SPLASH_MAX-(Date.now()-T0)))]);
+  }catch{}
+  const left=SPLASH_MIN-(Date.now()-T0);if(left>0)await wait(left);
+  $("#sp-bar").style.animation="none";$("#sp-bar").style.width="100%";await wait(450);
+  sp.classList.add("out");setTimeout(()=>sp.remove(),800);
+}
+setTimeout(()=>{if(!splashDone)hideSplash()},SPLASH_MAX+3000);
+
 async function init(){
   try{
     const app=initializeApp(firebaseConfig);S.db=getFirestore(app);
@@ -266,9 +315,12 @@ async function init(){
   }catch(e){console.warn("Firebase error",e);S.err=e.code||e.message||"unknown"}
   applySettings();renderHome();startSlider();
   history.replaceState({v:"exit"},"");history.pushState({v:"home"},"");
+  hideSplash();
 }
 function applySettings(){
   const s=S.settings;$("#sname").textContent=s.name;document.title=s.name;$("#au-sub").textContent=s.name+"-এ অ্যাকাউন্ট খুলে কেনাকাটা শুরু করুন";
+  $("#sp-name").textContent=s.name;
+  if(s.logo)$("#sp-logo").innerHTML=`<img src="${esc(s.logo)}" alt="">`;
   if(s.logo)$("#au-lg").innerHTML=`<img src="${esc(s.logo)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:21px">`;
   if(s.logo)$("#logo").outerHTML=`<img id="logo" class="logo" src="${esc(s.logo)}" alt="">`;
   else $("#logo").textContent=(s.name||"PG").split(" ").map(w=>w[0]).join("").slice(0,2).toUpperCase();
@@ -358,6 +410,7 @@ function goExtPay(){
 const mkId=()=>"PG"+Date.now().toString(36).toUpperCase().slice(-5)+Math.random().toString(36).slice(2,5).toUpperCase();
 
 const pid=d=>"d"+String(d).replace(".","_");
+const poolId=(nid,d)=>nid?nid+"_"+pid(d):pid(d);   // admin-এর পাসওয়ার্ড ম্যানেজারের নাম (nid) + সময়
 const IK="pg_intent";
 const putIntent=o=>{try{localStorage.setItem(IK,JSON.stringify(o))}catch{}};
 const getIntent=()=>{try{return JSON.parse(localStorage.getItem(IK)||"null")}catch{return null}};
@@ -367,8 +420,11 @@ const dropIntent=()=>{try{localStorage.removeItem(IK)}catch{}};
 async function buyWallet(prod,days){
   const oid=mkId();let gotKey="";
   await runTransaction(S.db,async t=>{
-    const uR=doc(S.db,"users",S.uid),pR=doc(S.db,"products",prod.id),kR=doc(S.db,"keypool",pid(days));
-    const u=await t.get(uR),p=await t.get(pR),kp=await t.get(kR);
+    const uR=doc(S.db,"users",S.uid),pR=doc(S.db,"products",prod.id);
+    const u=await t.get(uR),p=await t.get(pR);
+    if(!p.exists())throw new Error("প্রোডাক্ট পাওয়া যায়নি");
+    const pk=poolId(p.data().nid,days),kR=doc(S.db,"keypool",pk);
+    const kp=await t.get(kR);
     const pl=(p.data().plans||[]).find(x=>x.days===days),b=u.exists()?u.data().balance||0:0;
     if(!pl)throw new Error("প্ল্যান পাওয়া যায়নি");
     if(pl.off)throw new Error("প্ল্যানটি বন্ধ আছে");
@@ -378,7 +434,7 @@ async function buyWallet(prod,days){
     const key=ks.shift();
     t.update(kR,{keys:ks});
     t.update(uR,{balance:b-pl.price});
-    t.set(doc(S.db,"orders",oid),{uid:S.uid,orderId:oid,product:prod.name,days:pl.days,label:lb(pl),price:pl.price,cost:pl.cost||0,method:"wallet",status:"completed",key,poolId:pid(days),createdAt:serverTimestamp()});
+    t.set(doc(S.db,"orders",oid),{uid:S.uid,orderId:oid,product:prod.name,days:pl.days,label:lb(pl),price:pl.price,cost:pl.cost||0,method:"wallet",status:"completed",key,poolId:pk,createdAt:serverTimestamp()});
     gotKey=key;
   });
   return {oid,key:gotKey};
