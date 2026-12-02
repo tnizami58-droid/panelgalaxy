@@ -340,88 +340,105 @@ function renderPay(){
   $("#pay-name").textContent=S.p.name;$("#pay-price").textContent="৳"+S.pl.price;$("#pay-days").textContent=lb(S.pl);
   $("#pm-list").innerHTML=av.map(m=>`<button class="pm ${S.m==m[0]?"sel":""}" data-m="${m[0]}"><span class="i" style="background:${m[2]}">${m[3]}</span>${m[1]}${m[0]=="wallet"?`<span class="bal">ব্যালেন্স ৳${S.bal}</span>`:'<span style="flex:1"></span>'}<span class="r"></span></button>`).join("")||'<div class="empty">এই মুহূর্তে কোনো পেমেন্ট মেথড চালু নেই</div>';
   document.querySelectorAll(".pm").forEach(b=>b.onclick=()=>{S.m=b.dataset.m;renderPay()});
-  $("#pm-extra").innerHTML=(!S.m||S.m=="wallet")?"":`<div class="box"><div class="pp" style="margin-bottom:10px">পেমেন্ট পেজ খুলে <b>৳${S.pl.price}</b> পাঠান, তারপর TrxID নিচে লিখে সাবমিট করুন। যাচাই হলেই পাসওয়ার্ড অটো চলে আসবে।</div><button class="cta" id="openpay" style="margin:0 0 10px;background:linear-gradient(135deg,#0a5f8f,#2aa9df)">${METHODS.find(m=>m[0]==S.m)[1]} পেমেন্ট পেজ খুলুন</button><input id="trx-in" value="${esc(S.trx||"")}" placeholder="TrxID লিখুন (যেমন: BKL9A7X2QW)" autocapitalize="characters" autocomplete="off" style="width:100%;font:inherit;border:1.5px solid var(--line);border-radius:14px;padding:12px;text-align:center;letter-spacing:1px"></div>`;
-  if(S.m&&S.m!="wallet")$("#trx-in").oninput=e=>{S.trx=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,"");e.target.value=S.trx};
+  $("#pm-extra").innerHTML=(!S.m||S.m=="wallet")?"":`<div class="box"><div class="pp" style="margin-bottom:10px">পেমেন্ট পেজ খুলে <b>৳${S.pl.price}</b> পাঠান, তারপর নিচে আপনার নম্বর ও TrxID লিখে সাবমিট করুন। যাচাই হলেই পাসওয়ার্ড অটো চলে আসবে।</div><button class="cta" id="openpay" style="margin:0 0 10px;background:linear-gradient(135deg,#0a5f8f,#2aa9df)">${METHODS.find(m=>m[0]==S.m)[1]} পেমেন্ট পেজ খুলুন</button><input id="sn-in" inputmode="numeric" value="${esc(S.sn||"")}" placeholder="যে নম্বর থেকে পাঠিয়েছেন (01XXXXXXXXX)" style="width:100%;font:inherit;border:1.5px solid var(--line);border-radius:14px;padding:12px;text-align:center;margin-bottom:8px"><input id="trx-in" value="${esc(S.trx||"")}" placeholder="TrxID লিখুন (যেমন: BKL9A7X2QW)" autocapitalize="characters" autocomplete="off" style="width:100%;font:inherit;border:1.5px solid var(--line);border-radius:14px;padding:12px;text-align:center;letter-spacing:1px"></div>`;
+  if(S.m&&S.m!="wallet"){$("#sn-in").oninput=e=>{S.sn=e.target.value.replace(/\D/g,"").slice(0,11);e.target.value=S.sn};$("#trx-in").oninput=e=>{S.trx=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,20);e.target.value=S.trx}}
   if(S.m&&S.m!="wallet")$("#openpay").onclick=()=>{const l=S.settings.payLinks?.[S.m];l?window.open(l+(l.includes("?")?"&":"?")+"amount="+S.pl.price,"_blank","noopener"):toast("পেমেন্ট লিংক সেট করা নেই")};
   $("#pay-go").style.display=S.m?"":"none";
   $("#pay-go").textContent=S.m=="wallet"?"ওয়ালেট থেকে পেমেন্ট করুন":"সাবমিট করুন";
   $("#pay-go").onclick=confirmPay;
 }
-const pid=d=>"d"+String(d).replace(".","_");
 const mkId=()=>"PG"+Date.now().toString(36).toUpperCase().slice(-5)+Math.random().toString(36).slice(2,5).toUpperCase();
 
-/* TODO: আপনার অটো-পে সিস্টেমের কোড পেলে এখানে বসবে; true হলে ভেরিফাইড */
-/* TrxID মিলিয়ে পেমেন্ট যাচাই → পাসওয়ার্ড দেওয়া → অর্ডার সম্পন্ন (সব এক লেনদেনে) */
-const fulfilling=new Set();
-async function fulfillOrder(oid){
-  if(fulfilling.has(oid))return null;fulfilling.add(oid);
+const pid=d=>"d"+String(d).replace(".","_");
+const MN={bkash:"bKash",nagad:"Nagad",rocket:"Rocket"};
+const IK="pg_intent";
+const putIntent=o=>{try{localStorage.setItem(IK,JSON.stringify(o))}catch{}};
+const takeIntent=trx=>{try{const o=JSON.parse(localStorage.getItem(IK)||"null");if(o&&o.trx===trx){localStorage.removeItem(IK);return o}}catch{}return null};
+const dropIntent=()=>{try{localStorage.removeItem(IK)}catch{}};
+
+/* ওয়ালেট থেকে কেনা: টাকা কাটা + পাসওয়ার্ড তোলা + অর্ডার সম্পন্ন — সব এক লেনদেনে */
+async function buyWallet(prod,days){
+  const oid=mkId();let gotKey="";
+  await runTransaction(S.db,async t=>{
+    const uR=doc(S.db,"users",S.uid),pR=doc(S.db,"products",prod.id),kR=doc(S.db,"keypool",pid(days));
+    const u=await t.get(uR),p=await t.get(pR),kp=await t.get(kR);
+    const pl=(p.data().plans||[]).find(x=>x.days===days),b=u.exists()?u.data().balance||0:0;
+    if(!pl)throw new Error("প্ল্যান পাওয়া যায়নি");
+    if(pl.off)throw new Error("প্ল্যানটি বন্ধ আছে");
+    if(b<pl.price)throw new Error("ব্যালেন্স কম");
+    const ks=kp.exists()?[...(kp.data().keys||[])]:[];
+    if(!ks.length)throw new Error("স্টক আউট");
+    const key=ks.shift();
+    t.update(kR,{keys:ks});
+    t.update(uR,{balance:b-pl.price});
+    t.set(doc(S.db,"orders",oid),{uid:S.uid,orderId:oid,product:prod.name,days:pl.days,label:lb(pl),price:pl.price,cost:pl.cost||0,method:"wallet",status:"completed",key,poolId:pid(days),createdAt:serverTimestamp()});
+    gotKey=key;
+  });
+  return {oid,key:gotKey};
+}
+/* পেমেন্ট কনফার্ম + ওয়ালেটে ক্রেডিট হওয়া পর্যন্ত অপেক্ষা */
+function waitPayment(trx,ms){
+  return new Promise(res=>{
+    let un=()=>{},tm=setTimeout(()=>{un();res("timeout")},ms);
+    un=onSnapshot(doc(S.db,"payments",trx),d=>{
+      if(!d.exists())return;const p=d.data();
+      if(p.status==="confirmed"&&p.credited===true){clearTimeout(tm);un();res("credited")}
+      else if(p.status==="confirmed")creditPayment(trx);
+      else if(p.status==="rejected"||p.status==="expired"){clearTimeout(tm);un();res("rejected")}
+    },()=>{clearTimeout(tm);res("timeout")});
+  });
+}
+function pendPage(trx){
+  show("done");history.replaceState({v:"done"},"");
+  $("#done-box").innerHTML=`<div class="ok wt"><span style="font-size:36px">⏳</span></div><div style="font-weight:800;font-size:19px">পেমেন্ট যাচাই চলছে</div>
+  <div class="row" style="margin-top:12px;justify-content:center;gap:12px"><span style="color:var(--mut)">TrxID: <b class="num" style="color:var(--ink)">${esc(trx)}</b></span></div>
+  <div class="pp" style="margin-top:10px">পেমেন্ট কনফার্ম হলেই টাকা ওয়ালেটে যোগ হবে এবং পাসওয়ার্ড অটো চলে আসবে (অ্যাপ খোলা রাখুন)। পরে "অর্ডার" থেকেও দেখতে পারবেন।</div>`;
+}
+async function autoBuy(it){
+  const prod=S.products.find(p=>p.id===it.pid);if(!prod)return;
   try{
-    return await runTransaction(S.db,async t=>{
-      const oR=doc(S.db,"orders",oid),o=await t.get(oR);
-      if(!o.exists())return null;const od=o.data();
-      if(od.status!=="pending"||!od.trxId||od.method==="wallet"||od.uid!==S.uid)return null;
-      const pR=doc(S.db,"payments",od.trxId),p=await t.get(pR);
-      if(!p.exists())return null;const pd=p.data();
-      if(pd.status!=="confirmed"||pd.credited===true)return null;
-      if(pd.uid&&pd.uid!==S.uid)return null;
-      if(!(+pd.amount>=+od.price))return null;
-      const kR=doc(S.db,"keypool","d"+String(od.days).replace(".","_")),kp=await t.get(kR);
-      const ks=kp.exists()?[...(kp.data().keys||[])]:[];
-      if(!ks.length)return null;
-      const uR=doc(S.db,"users",S.uid),u=await t.get(uR),extra=(+pd.amount)-(+od.price);
-      const key=ks.shift();
-      t.update(kR,{keys:ks});
-      t.update(pR,{credited:true});
-      if(extra>0&&u.exists())t.update(uR,{balance:(u.data().balance||0)+extra});
-      t.update(oR,{status:"completed",key});
-      return key;
-    });
-  }catch(e){console.warn("fulfill",e);return null}
-  finally{fulfilling.delete(oid)}
+    const r=await buyWallet(prod,it.days);
+    if($("#v-load").classList.contains("on")||$("#v-done").classList.contains("on"))done(r.oid,r.key,true);
+    else{toast("পেমেন্ট ভেরিফাই হয়েছে ✓ পাসওয়ার্ড অর্ডারে আছে");if($("#v-orders").classList.contains("on"))renderOrders()}
+  }catch(e){toast((e.message||"কেনা যায়নি")+" — টাকা ওয়ালেটে আছে")}
 }
 
 async function confirmPay(){
   if(!need(null))return;
-  const oid=mkId(),want=S.pl.days;
+  const prod=S.p,pl=S.pl,want=pl.days;
   const steps=["ট্রানজ্যাকশন খোঁজা হচ্ছে…","পেমেন্ট যাচাই হচ্ছে…","পাসওয়ার্ড প্রস্তুত হচ্ছে…"];
-  if(S.m=="wallet"&&S.bal<S.pl.price)return toast("ওয়ালেটে পর্যাপ্ত টাকা নেই");
-  const trx=(S.trx||"").trim().toUpperCase();
-  if(S.m!="wallet"&&!/^[A-Z0-9]{6,24}$/.test(trx))return toast("সঠিক TrxID লিখুন");
+  let trx="",sn="";
+  if(S.m=="wallet"){if(S.bal<pl.price)return toast("ওয়ালেটে পর্যাপ্ত টাকা নেই")}
+  else{
+    trx=(S.trx||"").trim().toUpperCase();sn=(S.sn||"").trim();
+    if(!/^01[3-9][0-9]{8}$/.test(sn))return toast("সঠিক নম্বর লিখুন (01XXXXXXXXX)");
+    if(!/^[A-Z0-9]{6,20}$/.test(trx))return toast("সঠিক TrxID লিখুন");
+    if(!Number.isInteger(pl.price)||pl.price<10||pl.price>50000)return toast("এই প্ল্যানে সরাসরি পেমেন্ট চলবে না, ওয়ালেট ব্যবহার করুন");
+  }
   go("load");let k=0;$("#ld-t").textContent=steps[0];const tm=setInterval(()=>$("#ld-t").textContent=steps[++k%3],900);
   try{
     if(S.m=="wallet"){
-      let gotKey="";
-      await runTransaction(S.db,async t=>{
-        const uR=doc(S.db,"users",S.uid),pR=doc(S.db,"products",S.p.id),kR=doc(S.db,"keypool",pid(want));
-        const u=await t.get(uR),p=await t.get(pR),kp=await t.get(kR);
-        const pl=(p.data().plans||[]).find(x=>x.days===want),b=u.exists()?u.data().balance||0:0;
-        if(!pl)throw new Error("প্ল্যান পাওয়া যায়নি");
-        if(pl.off)throw new Error("প্ল্যানটি বন্ধ আছে");
-        if(b<pl.price)throw new Error("ব্যালেন্স কম");
-        const ks=kp.exists()?[...(kp.data().keys||[])]:[];
-        if(!ks.length)throw new Error("স্টক আউট");
-        const key=ks.shift();
-        t.update(kR,{keys:ks});
-        t.update(uR,{balance:b-pl.price});
-        t.set(doc(S.db,"orders",oid),{uid:S.uid,orderId:oid,product:S.p.name,days:pl.days,label:lb(pl),price:pl.price,cost:pl.cost||0,method:"wallet",status:"completed",key,createdAt:serverTimestamp()});
-        gotKey=key;
-      });
-      clearInterval(tm);done(oid,gotKey,true);
+      const r=await buyWallet(prod,want);
+      clearInterval(tm);done(r.oid,r.key,true);
     }else{
-      await setDoc(doc(S.db,"orders",oid),{orderId:oid,product:S.p.name,days:S.pl.days,label:lb(S.pl),price:S.pl.price,cost:S.pl.cost||0,method:S.m,trxId:trx,uid:S.uid,status:"pending",key:"",createdAt:serverTimestamp()});
-      let k2=null;
-      for(let i=0;i<14&&!k2;i++){await wait(i?3000:1500);k2=await fulfillOrder(oid)}
+      try{await setDoc(doc(S.db,"payments",trx),{uid:S.uid,method:MN[S.m],amount:pl.price,senderNumber:sn,trxId:trx,status:"pending",createdAt:serverTimestamp()})}
+      catch(e){throw new Error(e.code==="permission-denied"?"এই TrxID আগেই জমা দেওয়া হয়েছে":(e.message||"ব্যর্থ হয়েছে"))}
+      putIntent({trx,pid:prod.id,days:want});
+      const st=await waitPayment(trx,90000);
+      clearInterval(tm);
+      if(st==="credited"){const it=takeIntent(trx);if(it){const r=await buyWallet(prod,want);done(r.oid,r.key,true)}}
+      else if(st==="rejected"){dropIntent();history.back();toast("পেমেন্ট যাচাই হয়নি। TrxID ও নম্বর ঠিক আছে কিনা দেখুন")}
+      else pendPage(trx);
       S.trx="";
-      clearInterval(tm);done(oid,k2||null);
     }
   }catch(e){clearInterval(tm);history.back();toast(e.message||"ব্যর্থ হয়েছে")}
 }
 function done(oid,key,paid){
-  S.doneOid=oid;show("done");history.replaceState({v:"done"},"");
+  show("done");history.replaceState({v:"done"},"");
   $("#done-box").innerHTML=`<div class="ok ${key?"":"wt"}">${key?'<svg viewBox="0 0 24 24"><path d="m5 12.500 4.500 4.500L19 7.500"/></svg>':'<span style="font-size:36px">⏳</span>'}</div>
   <div style="font-weight:800;font-size:19px">${key?"পেমেন্ট সফল!":(paid?"অর্ডার গ্রহণ করা হয়েছে":"পেমেন্ট যাচাই চলছে")}</div>
   <div class="row" style="margin-top:12px;justify-content:center;gap:12px"><span style="color:var(--mut)">অর্ডার আইডি: <b class="num" style="color:var(--ink)">${oid}</b></span><button class="cp" onclick="cpy('${oid}')">কপি</button></div>
-  ${key?`<div class="pp" style="margin-top:10px">আপনার পাসওয়ার্ড</div><div class="key">${esc(key)}</div><button class="cta" onclick="cpy(this.dataset.k)" data-k="${esc(key)}" style="margin:0">এক ক্লিকে কপি করুন</button>`:`<div class="pp" style="margin-top:10px">${paid?"ওয়ালেট থেকে টাকা কাটা হয়েছে। পাসওয়ার্ড এখনই পাওয়া যায়নি, অর্ডার থেকে দেখুন।":"এই TrxID-র পেমেন্ট এখনো পাওয়া যায়নি। TrxID ঠিক আছে কিনা দেখুন; পেমেন্ট আসামাত্র এই পেজে (বা \"অর্ডার\"-এ) পাসওয়ার্ড অটো চলে আসবে।"}</div>`}`;
+  ${key?`<div class="pp" style="margin-top:10px">আপনার পাসওয়ার্ড</div><div class="key">${esc(key)}</div><button class="cta" onclick="cpy(this.dataset.k)" data-k="${esc(key)}" style="margin:0">এক ক্লিকে কপি করুন</button>`:`<div class="pp" style="margin-top:10px">"অর্ডার" থেকে পাসওয়ার্ড দেখতে পারবেন।</div>`}`;
 }
 
 async function renderOrders(){
@@ -432,28 +449,17 @@ async function renderOrders(){
   const sn={completed:["সম্পন্ন","in"],pending:["পেন্ডিং","wtg"],rejected:["বাতিল","no"]};
   box.innerHTML=list.map(o=>{const s=sn[o.status]||["পেন্ডিং","wtg"];return `<div class="box"><div class="row"><b>${esc(o.product)} · ${esc(o.label||dayLabel(o.days))}</b><b class="num" style="color:var(--teal)">৳${o.price}</b></div>
    <div class="row"><span style="color:var(--mut)">আইডি: <span class="num">${esc(o.orderId)}</span></span><button class="cp" onclick="cpy('${esc(o.orderId)}')">কপি</button></div>
-   ${o.trxId?`<div class="row"><span style="color:var(--mut)">TrxID: <span class="num">${esc(o.trxId)}</span></span></div>`:""}
    <div class="row"><span class="tag ${s[1]}" style="margin:0">${s[0]}</span>${o.key?`<button class="cp" data-k="${esc(o.key)}" onclick="cpy(this.dataset.k)">পাসওয়ার্ড কপি</button>`:""}</div></div>`}).join("")||'<div class="empty">📦<br>এখনো কোনো অর্ডার নেই</div>';
 }
 
 /* ---------- auth / profile ---------- */
-let unsubBal=null,unsubPay=null,unsubOrd=null,authMode="in";const trxW=new Map();
+let unsubBal=null,unsubPay=null,authMode="in";
 function watchAuth(){
   onAuthStateChanged(S.auth,async u=>{
     S.user=(u&&!u.isAnonymous)?u:null;S.uid=S.user?S.user.uid:null;S.bal=0;
     if(unsubBal){unsubBal();unsubBal=null}
     if(unsubPay){unsubPay();unsubPay=null}
-    if(unsubOrd){unsubOrd();unsubOrd=null}
-    trxW.forEach(f=>f());trxW.clear();S.pendTrx=new Set();S.ordsP=new Promise(r=>S.ordsR=r);
     if(S.user){
-      unsubOrd=onSnapshot(query(collection(S.db,"orders"),where("uid","==",S.uid)),sn=>{
-        const pend=new Set();
-        sn.docs.forEach(d=>{const o=d.data();if(o.status==="pending"&&o.trxId&&o.method!=="wallet"){pend.add(o.trxId);
-          if(!trxW.has(d.id))trxW.set(d.id,onSnapshot(doc(S.db,"payments",o.trxId),pd=>{
-            if(pd.exists()&&pd.data().status==="confirmed"&&pd.data().credited!==true)autoDeliver(d.id)},()=>{}))}});
-        trxW.forEach((f,id)=>{const o=sn.docs.find(x=>x.id===id);if(!o||o.data().status!=="pending"){f();trxW.delete(id)}});
-        S.pendTrx=pend;if(S.ordsR){S.ordsR();S.ordsR=null}
-      },()=>{if(S.ordsR){S.ordsR();S.ordsR=null}});
       await ensureUserDoc(S.user);
       unsubPay=onSnapshot(query(collection(S.db,"payments"),where("uid","==",S.uid)),sn=>{sn.docs.forEach(d=>{const p=d.data();if(p.status==="confirmed"&&p.credited!==true)creditPayment(d.id)})},()=>{});
       unsubBal=onSnapshot(doc(S.db,"users",S.uid),d=>{S.bal=d.exists()?d.data().balance||0:0;renderHead();
@@ -470,17 +476,9 @@ async function ensureUserDoc(u){
   catch(e){console.warn("user doc",e)}
 }
 const crediting=new Set();
-async function autoDeliver(oid){
-  const key=await fulfillOrder(oid);if(!key)return;
-  toast("পেমেন্ট ভেরিফাই হয়েছে ✓ পাসওয়ার্ড পেয়ে গেছেন");
-  if($("#v-done").classList.contains("on")&&S.doneOid===oid)done(oid,key);
-  if($("#v-orders").classList.contains("on"))renderOrders();
-}
 async function creditPayment(trx){
   if(crediting.has(trx)||!S.user)return;crediting.add(trx);
   try{
-    await S.ordsP;await wait(700);
-    if(S.pendTrx&&S.pendTrx.has(trx)){crediting.delete(trx);return}
     const pR=doc(S.db,"payments",trx),uR=doc(S.db,"users",S.uid);let add=0;
     await runTransaction(S.db,async t=>{
       const p=await t.get(pR),d=p.data();
@@ -489,7 +487,7 @@ async function creditPayment(trx){
       t.update(uR,{balance:(u.data().balance||0)+d.amount,lastTrx:trx});
       t.update(pR,{credited:true});add=d.amount;
     });
-    if(add)toast("৳"+add+" ওয়ালেটে যোগ হয়েছে ✓");
+    if(add){toast("৳"+add+" ওয়ালেটে যোগ হয়েছে ✓");const it=takeIntent(trx);if(it)autoBuy(it)}
   }catch(e){console.warn("credit",e)}
   crediting.delete(trx);
 }
