@@ -328,7 +328,7 @@ function applySettings(){
 }
 
 function renderHome(){
-  $("#grid").innerHTML=S.products.map((p,i)=>{const lo=Math.min(...(p.plans?.length?p.plans:[{price:0}]).map(x=>x.price));
+  $("#grid").innerHTML=S.products.map((p,i)=>{const ok=(p.plans||[]).filter(x=>x.price>0),ins=ok.filter(x=>x.stock>0&&!x.off),lo=(ins.length?ins:ok).length?Math.min(...(ins.length?ins:ok).map(x=>x.price)):0;
     return `<div class="pc" style="--i:${i}"><div class="pi">${p.tag?`<span class="hot">${esc(p.tag)}</span>`:""}${p.img?`<img src="${esc(p.img)}" alt="">`:'<span class="g">🎮</span>'}</div><div class="pb"><div class="pn">${esc(p.name)}</div><div class="pp">শুরু <b>৳${lo}</b> থেকে</div><button class="buy" data-i="${i}">এখনই কিনুন</button></div></div>`}).join("")||(S.err?`<div class="empty" style="grid-column:1/-1">⚠️ সার্ভার থেকে প্রোডাক্ট লোড হয়নি<br><span class="num" style="font-size:12px">${esc(S.err)}</span><br><button class="cp" style="margin-top:10px" onclick="location.reload()">আবার চেষ্টা করুন</button></div>`:'<div class="empty" style="grid-column:1/-1">এখনো কোনো প্রোডাক্ট নেই</div>');
   document.querySelectorAll(".buy").forEach(b=>b.onclick=()=>{S.p=S.products[b.dataset.i];go("plans")});
 }
