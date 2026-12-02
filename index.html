@@ -230,6 +230,7 @@ h2{font:700 18px Sora,'Hind Siliguri';margin:4px 2px 12px;letter-spacing:-.2px}
 <a class="wa" id="wa" href="#" target="_blank" rel="noopener" aria-label="সাপোর্ট"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15L2 22l5.100-1.300A10 10 0 1 0 12 2zm4.800 13.500c-.2.600-1.200 1.100-1.700 1.200-.5.100-1.100.1-3.100-.7-2.600-1.100-4.200-3.700-4.400-3.900-.1-.2-1-1.400-1-2.600s.6-1.800.9-2.100c.2-.2.500-.3.700-.3h.5c.2 0 .4 0 .5.400l.8 1.900c.1.200.1.400 0 .5l-.4.600c-.1.200-.2.300 0 .5.500.9 1.200 1.600 2 2.100.8.500 1.500.7 1.800.8.200.1.400 0 .5-.1l.8-.9c.2-.2.300-.2.500-.1l1.800.9c.2.100.4.200.4.300.1.200.1.700-.1 1.200z"/></svg></a>
 <nav class="nav"><button id="nh" class="on"><svg viewBox="0 0 24 24"><path d="m3 11 9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>হোম</button><button id="no"><svg viewBox="0 0 24 24"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg>অর্ডার</button><button id="np"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>প্রোফাইল</button></nav>
 <div class="md" id="exit"><div><div style="font-size:38px">👋</div><b style="font-size:18px">ওয়েবসাইট থেকে বের হবেন?</b><div class="b"><button id="ey" style="background:var(--red);color:#fff">হ্যাঁ</button><button id="en" style="background:#e9efe6">না</button></div></div></div>
+<div class="md" id="depmd"><div><div style="font-size:34px">💰</div><b style="font-size:18px">ডিপোজিট করুন</b><div class="pp" style="margin:6px 0 10px">কত টাকা যোগ করবেন? (সর্বনিম্ন ৳১০)</div><input id="dep-amt" type="number" inputmode="numeric" min="10" max="50000" placeholder="যেমন: 100" style="width:100%;font:inherit;border:1.5px solid var(--line);border-radius:14px;padding:12px;text-align:center"><div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:10px" id="dep-chips"></div><div class="b"><button id="dep-no" style="background:#e9efe6">বাতিল</button><button id="dep-go" style="background:linear-gradient(135deg,var(--teal),var(--em));color:#fff">এগিয়ে যান</button></div></div></div>
 <div class="toast" id="toast"></div>
 
 <script type="module">
@@ -237,7 +238,7 @@ import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase
 import {getAuth,onAuthStateChanged,GoogleAuthProvider,signInWithPopup,signInWithEmailAndPassword,createUserWithEmailAndPassword,updateProfile,sendPasswordResetEmail,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {getFirestore,doc,getDoc,setDoc,collection,getDocs,query,where,runTransaction,serverTimestamp,onSnapshot} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-const firebaseConfig={apiKey:"AIzaSyC_8lC3t09Rl_5rTHVYAzVKKyAuxUmhDIU",authDomain:"tttv-5f75e.firebaseapp.com",projectId:"tttv-5f75e",storageBucket:"tttv-5f75e.firebasestorage.app",messagingSenderId:"959108792013",appId:"1:959108792013:web:79834931a23cb505ed3384",measurementId:"G-YHT0NSCXSP"};
+const firebaseConfig={apiKey:"AIzaSyDgzPqggF4syaD7wu0FyNm_czBhJvfLyyE",authDomain:"tttuu-55c78.firebaseapp.com",projectId:"tttuu-55c78",storageBucket:"tttuu-55c78.firebasestorage.app",messagingSenderId:"679520972919",appId:"1:679520972919:web:e2b176c7249aadc2e31672"};
 
 /* Firestore (admin.html এই স্ট্রাকচারেই লেখে):
    settings/site {name,logo,whatsapp,payLinks{bkash,nagad,rocket},payEnabled{wallet,bkash,nagad,rocket}}
@@ -313,7 +314,15 @@ $("#nh").onclick=()=>{if(!$("#v-home").classList.contains("on"))goHome()};
 $("#no").onclick=()=>{if($("#v-orders").classList.contains("on"))return;const nx=()=>go("orders");if(need(nx))nx()};
 $("#np").onclick=()=>{if(!$("#v-profile").classList.contains("on"))go("profile")};
 $("#hl").onclick=()=>{S.after=null;go("auth")};
-$("#dep").onclick=()=>{toast("ডিপোজিট সিস্টেম শীঘ্রই আসছে")};
+$("#dep").onclick=()=>{const nx=()=>openDep();if(need(nx))nx()};
+const depLink=()=>{const l=S.settings.payLinks||{};return l.bkash||l.nagad||l.rocket||"pay.html"};
+function openDep(){
+  $("#dep-chips").innerHTML=[50,100,200,500,1000].map(n=>`<button class="cp" data-n="${n}">৳${n}</button>`).join("");
+  document.querySelectorAll("#dep-chips [data-n]").forEach(b=>b.onclick=()=>{$("#dep-amt").value=b.dataset.n});
+  $("#depmd").classList.add("on");
+}
+$("#dep-no").onclick=()=>$("#depmd").classList.remove("on");
+$("#dep-go").onclick=()=>{const n=+$("#dep-amt").value;if(!Number.isInteger(n)||n<10||n>50000)return toast("১০ থেকে ৫০,০০০ টাকার মধ্যে দিন");const l=depLink();location.href=l+(l.includes("?")?"&":"?")+"amount="+n};
 $("#uid-cp").onclick=()=>copy(S.uid);
 
 function renderPlans(){
@@ -331,53 +340,88 @@ function renderPay(){
   $("#pay-name").textContent=S.p.name;$("#pay-price").textContent="৳"+S.pl.price;$("#pay-days").textContent=lb(S.pl);
   $("#pm-list").innerHTML=av.map(m=>`<button class="pm ${S.m==m[0]?"sel":""}" data-m="${m[0]}"><span class="i" style="background:${m[2]}">${m[3]}</span>${m[1]}${m[0]=="wallet"?`<span class="bal">ব্যালেন্স ৳${S.bal}</span>`:'<span style="flex:1"></span>'}<span class="r"></span></button>`).join("")||'<div class="empty">এই মুহূর্তে কোনো পেমেন্ট মেথড চালু নেই</div>';
   document.querySelectorAll(".pm").forEach(b=>b.onclick=()=>{S.m=b.dataset.m;renderPay()});
-  $("#pm-extra").innerHTML=(!S.m||S.m=="wallet")?"":`<div class="box"><div class="pp" style="margin-bottom:10px">পেমেন্ট পেজ খুলে টাকা পাঠান, তারপর ফিরে এসে নিশ্চিত করুন।</div><button class="cta" id="openpay" style="margin:0;background:linear-gradient(135deg,#0a5f8f,#2aa9df)">${METHODS.find(m=>m[0]==S.m)[1]} পেমেন্ট পেজ খুলুন</button></div>`;
+  $("#pm-extra").innerHTML=(!S.m||S.m=="wallet")?"":`<div class="box"><div class="pp" style="margin-bottom:10px">পেমেন্ট পেজ খুলে <b>৳${S.pl.price}</b> পাঠান, তারপর TrxID নিচে লিখে সাবমিট করুন। যাচাই হলেই পাসওয়ার্ড অটো চলে আসবে।</div><button class="cta" id="openpay" style="margin:0 0 10px;background:linear-gradient(135deg,#0a5f8f,#2aa9df)">${METHODS.find(m=>m[0]==S.m)[1]} পেমেন্ট পেজ খুলুন</button><input id="trx-in" value="${esc(S.trx||"")}" placeholder="TrxID লিখুন (যেমন: BKL9A7X2QW)" autocapitalize="characters" autocomplete="off" style="width:100%;font:inherit;border:1.5px solid var(--line);border-radius:14px;padding:12px;text-align:center;letter-spacing:1px"></div>`;
+  if(S.m&&S.m!="wallet")$("#trx-in").oninput=e=>{S.trx=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,"");e.target.value=S.trx};
   if(S.m&&S.m!="wallet")$("#openpay").onclick=()=>{const l=S.settings.payLinks?.[S.m];l?window.open(l+(l.includes("?")?"&":"?")+"amount="+S.pl.price,"_blank","noopener"):toast("পেমেন্ট লিংক সেট করা নেই")};
   $("#pay-go").style.display=S.m?"":"none";
-  $("#pay-go").textContent=S.m=="wallet"?"ওয়ালেট থেকে পেমেন্ট করুন":"আমি পেমেন্ট করেছি";
+  $("#pay-go").textContent=S.m=="wallet"?"ওয়ালেট থেকে পেমেন্ট করুন":"সাবমিট করুন";
   $("#pay-go").onclick=confirmPay;
 }
+const pid=d=>"d"+String(d).replace(".","_");
 const mkId=()=>"PG"+Date.now().toString(36).toUpperCase().slice(-5)+Math.random().toString(36).slice(2,5).toUpperCase();
 
 /* TODO: আপনার অটো-পে সিস্টেমের কোড পেলে এখানে বসবে; true হলে ভেরিফাইড */
-async function verifyExternalPayment(order){return false}
+/* TrxID মিলিয়ে পেমেন্ট যাচাই → পাসওয়ার্ড দেওয়া → অর্ডার সম্পন্ন (সব এক লেনদেনে) */
+const fulfilling=new Set();
+async function fulfillOrder(oid){
+  if(fulfilling.has(oid))return null;fulfilling.add(oid);
+  try{
+    return await runTransaction(S.db,async t=>{
+      const oR=doc(S.db,"orders",oid),o=await t.get(oR);
+      if(!o.exists())return null;const od=o.data();
+      if(od.status!=="pending"||!od.trxId||od.method==="wallet"||od.uid!==S.uid)return null;
+      const pR=doc(S.db,"payments",od.trxId),p=await t.get(pR);
+      if(!p.exists())return null;const pd=p.data();
+      if(pd.status!=="confirmed"||pd.credited===true)return null;
+      if(pd.uid&&pd.uid!==S.uid)return null;
+      if(!(+pd.amount>=+od.price))return null;
+      const kR=doc(S.db,"keypool","d"+String(od.days).replace(".","_")),kp=await t.get(kR);
+      const ks=kp.exists()?[...(kp.data().keys||[])]:[];
+      if(!ks.length)return null;
+      const uR=doc(S.db,"users",S.uid),u=await t.get(uR),extra=(+pd.amount)-(+od.price);
+      const key=ks.shift();
+      t.update(kR,{keys:ks});
+      t.update(pR,{credited:true});
+      if(extra>0&&u.exists())t.update(uR,{balance:(u.data().balance||0)+extra});
+      t.update(oR,{status:"completed",key});
+      return key;
+    });
+  }catch(e){console.warn("fulfill",e);return null}
+  finally{fulfilling.delete(oid)}
+}
 
 async function confirmPay(){
   if(!need(null))return;
   const oid=mkId(),want=S.pl.days;
   const steps=["ট্রানজ্যাকশন খোঁজা হচ্ছে…","পেমেন্ট যাচাই হচ্ছে…","পাসওয়ার্ড প্রস্তুত হচ্ছে…"];
   if(S.m=="wallet"&&S.bal<S.pl.price)return toast("ওয়ালেটে পর্যাপ্ত টাকা নেই");
+  const trx=(S.trx||"").trim().toUpperCase();
+  if(S.m!="wallet"&&!/^[A-Z0-9]{6,24}$/.test(trx))return toast("সঠিক TrxID লিখুন");
   go("load");let k=0;$("#ld-t").textContent=steps[0];const tm=setInterval(()=>$("#ld-t").textContent=steps[++k%3],900);
   try{
     if(S.m=="wallet"){
-      let key;
-      key=await runTransaction(S.db,async t=>{
-        const uR=doc(S.db,"users",S.uid),pR=doc(S.db,"products",S.p.id);
-        const u=await t.get(uR),p=await t.get(pR);
-        const plans=p.data().plans,pl=plans.find(x=>x.days===want),b=u.exists()?u.data().balance||0:0;
+      let gotKey="";
+      await runTransaction(S.db,async t=>{
+        const uR=doc(S.db,"users",S.uid),pR=doc(S.db,"products",S.p.id),kR=doc(S.db,"keypool",pid(want));
+        const u=await t.get(uR),p=await t.get(pR),kp=await t.get(kR);
+        const pl=(p.data().plans||[]).find(x=>x.days===want),b=u.exists()?u.data().balance||0:0;
         if(!pl)throw new Error("প্ল্যান পাওয়া যায়নি");
+        if(pl.off)throw new Error("প্ল্যানটি বন্ধ আছে");
         if(b<pl.price)throw new Error("ব্যালেন্স কম");
-        if(pl.off||!pl.keys?.length)throw new Error("স্টক আউট");
-        const key=pl.keys.shift();pl.stock=pl.keys.length;
-        t.update(pR,{plans});t.set(uR,{balance:b-pl.price},{merge:true});
+        const ks=kp.exists()?[...(kp.data().keys||[])]:[];
+        if(!ks.length)throw new Error("স্টক আউট");
+        const key=ks.shift();
+        t.update(kR,{keys:ks});
+        t.update(uR,{balance:b-pl.price});
         t.set(doc(S.db,"orders",oid),{uid:S.uid,orderId:oid,product:S.p.name,days:pl.days,label:lb(pl),price:pl.price,cost:pl.cost||0,method:"wallet",status:"completed",key,createdAt:serverTimestamp()});
-        return key});
-      S.pl.stock=Math.max(0,S.pl.stock-1);
-      clearInterval(tm);done(oid,key);
+        gotKey=key;
+      });
+      clearInterval(tm);done(oid,gotKey,true);
     }else{
-      const order={orderId:oid,product:S.p.name,days:S.pl.days,label:lb(S.pl),price:S.pl.price,cost:S.pl.cost||0,method:S.m};
-      await wait(2400);
-      if(!(await verifyExternalPayment(order)))try{await setDoc(doc(S.db,"orders",oid),{...order,uid:S.uid,status:"pending",key:"",createdAt:serverTimestamp()})}catch{}
-      clearInterval(tm);done(oid,null);
+      await setDoc(doc(S.db,"orders",oid),{orderId:oid,product:S.p.name,days:S.pl.days,label:lb(S.pl),price:S.pl.price,cost:S.pl.cost||0,method:S.m,trxId:trx,uid:S.uid,status:"pending",key:"",createdAt:serverTimestamp()});
+      let k2=null;
+      for(let i=0;i<14&&!k2;i++){await wait(i?3000:1500);k2=await fulfillOrder(oid)}
+      S.trx="";
+      clearInterval(tm);done(oid,k2||null);
     }
   }catch(e){clearInterval(tm);history.back();toast(e.message||"ব্যর্থ হয়েছে")}
 }
-function done(oid,key){
-  show("done");history.replaceState({v:"done"},"");
+function done(oid,key,paid){
+  S.doneOid=oid;show("done");history.replaceState({v:"done"},"");
   $("#done-box").innerHTML=`<div class="ok ${key?"":"wt"}">${key?'<svg viewBox="0 0 24 24"><path d="m5 12.500 4.500 4.500L19 7.500"/></svg>':'<span style="font-size:36px">⏳</span>'}</div>
-  <div style="font-weight:800;font-size:19px">${key?"পেমেন্ট সফল!":"পেমেন্ট যাচাই চলছে"}</div>
+  <div style="font-weight:800;font-size:19px">${key?"পেমেন্ট সফল!":(paid?"অর্ডার গ্রহণ করা হয়েছে":"পেমেন্ট যাচাই চলছে")}</div>
   <div class="row" style="margin-top:12px;justify-content:center;gap:12px"><span style="color:var(--mut)">অর্ডার আইডি: <b class="num" style="color:var(--ink)">${oid}</b></span><button class="cp" onclick="cpy('${oid}')">কপি</button></div>
-  ${key?`<div class="pp" style="margin-top:10px">আপনার পাসওয়ার্ড</div><div class="key">${esc(key)}</div><button class="cta" onclick="cpy(this.dataset.k)" data-k="${esc(key)}" style="margin:0">এক ক্লিকে কপি করুন</button>`:`<div class="pp" style="margin-top:10px">ভেরিফাই হলে "অর্ডার" থেকে পাসওয়ার্ড দেখতে পারবেন।</div>`}`;
+  ${key?`<div class="pp" style="margin-top:10px">আপনার পাসওয়ার্ড</div><div class="key">${esc(key)}</div><button class="cta" onclick="cpy(this.dataset.k)" data-k="${esc(key)}" style="margin:0">এক ক্লিকে কপি করুন</button>`:`<div class="pp" style="margin-top:10px">${paid?"ওয়ালেট থেকে টাকা কাটা হয়েছে। পাসওয়ার্ড এখনই পাওয়া যায়নি, অর্ডার থেকে দেখুন।":"এই TrxID-র পেমেন্ট এখনো পাওয়া যায়নি। TrxID ঠিক আছে কিনা দেখুন; পেমেন্ট আসামাত্র এই পেজে (বা \"অর্ডার\"-এ) পাসওয়ার্ড অটো চলে আসবে।"}</div>`}`;
 }
 
 async function renderOrders(){
@@ -388,17 +432,30 @@ async function renderOrders(){
   const sn={completed:["সম্পন্ন","in"],pending:["পেন্ডিং","wtg"],rejected:["বাতিল","no"]};
   box.innerHTML=list.map(o=>{const s=sn[o.status]||["পেন্ডিং","wtg"];return `<div class="box"><div class="row"><b>${esc(o.product)} · ${esc(o.label||dayLabel(o.days))}</b><b class="num" style="color:var(--teal)">৳${o.price}</b></div>
    <div class="row"><span style="color:var(--mut)">আইডি: <span class="num">${esc(o.orderId)}</span></span><button class="cp" onclick="cpy('${esc(o.orderId)}')">কপি</button></div>
+   ${o.trxId?`<div class="row"><span style="color:var(--mut)">TrxID: <span class="num">${esc(o.trxId)}</span></span></div>`:""}
    <div class="row"><span class="tag ${s[1]}" style="margin:0">${s[0]}</span>${o.key?`<button class="cp" data-k="${esc(o.key)}" onclick="cpy(this.dataset.k)">পাসওয়ার্ড কপি</button>`:""}</div></div>`}).join("")||'<div class="empty">📦<br>এখনো কোনো অর্ডার নেই</div>';
 }
 
 /* ---------- auth / profile ---------- */
-let unsubBal=null,authMode="in";
+let unsubBal=null,unsubPay=null,unsubOrd=null,authMode="in";const trxW=new Map();
 function watchAuth(){
   onAuthStateChanged(S.auth,async u=>{
     S.user=(u&&!u.isAnonymous)?u:null;S.uid=S.user?S.user.uid:null;S.bal=0;
     if(unsubBal){unsubBal();unsubBal=null}
+    if(unsubPay){unsubPay();unsubPay=null}
+    if(unsubOrd){unsubOrd();unsubOrd=null}
+    trxW.forEach(f=>f());trxW.clear();S.pendTrx=new Set();S.ordsP=new Promise(r=>S.ordsR=r);
     if(S.user){
+      unsubOrd=onSnapshot(query(collection(S.db,"orders"),where("uid","==",S.uid)),sn=>{
+        const pend=new Set();
+        sn.docs.forEach(d=>{const o=d.data();if(o.status==="pending"&&o.trxId&&o.method!=="wallet"){pend.add(o.trxId);
+          if(!trxW.has(d.id))trxW.set(d.id,onSnapshot(doc(S.db,"payments",o.trxId),pd=>{
+            if(pd.exists()&&pd.data().status==="confirmed"&&pd.data().credited!==true)autoDeliver(d.id)},()=>{}))}});
+        trxW.forEach((f,id)=>{const o=sn.docs.find(x=>x.id===id);if(!o||o.data().status!=="pending"){f();trxW.delete(id)}});
+        S.pendTrx=pend;if(S.ordsR){S.ordsR();S.ordsR=null}
+      },()=>{if(S.ordsR){S.ordsR();S.ordsR=null}});
       await ensureUserDoc(S.user);
+      unsubPay=onSnapshot(query(collection(S.db,"payments"),where("uid","==",S.uid)),sn=>{sn.docs.forEach(d=>{const p=d.data();if(p.status==="confirmed"&&p.credited!==true)creditPayment(d.id)})},()=>{});
       unsubBal=onSnapshot(doc(S.db,"users",S.uid),d=>{S.bal=d.exists()?d.data().balance||0:0;renderHead();
         if($("#v-profile").classList.contains("on"))renderProfile();if($("#v-pay").classList.contains("on")&&S.p&&S.pl)renderPay()},()=>{});
     }
@@ -411,6 +468,30 @@ async function ensureUserDoc(u){
   try{const r=doc(S.db,"users",u.uid);
     if(!(await getDoc(r)).exists())await setDoc(r,{balance:0,email:u.email||"",name:S.regName||u.displayName||"",createdAt:serverTimestamp()})}
   catch(e){console.warn("user doc",e)}
+}
+const crediting=new Set();
+async function autoDeliver(oid){
+  const key=await fulfillOrder(oid);if(!key)return;
+  toast("পেমেন্ট ভেরিফাই হয়েছে ✓ পাসওয়ার্ড পেয়ে গেছেন");
+  if($("#v-done").classList.contains("on")&&S.doneOid===oid)done(oid,key);
+  if($("#v-orders").classList.contains("on"))renderOrders();
+}
+async function creditPayment(trx){
+  if(crediting.has(trx)||!S.user)return;crediting.add(trx);
+  try{
+    await S.ordsP;await wait(700);
+    if(S.pendTrx&&S.pendTrx.has(trx)){crediting.delete(trx);return}
+    const pR=doc(S.db,"payments",trx),uR=doc(S.db,"users",S.uid);let add=0;
+    await runTransaction(S.db,async t=>{
+      const p=await t.get(pR),d=p.data();
+      if(!d||d.status!=="confirmed"||d.credited===true||d.uid!==S.uid)return;
+      const u=await t.get(uR);if(!u.exists())return;
+      t.update(uR,{balance:(u.data().balance||0)+d.amount,lastTrx:trx});
+      t.update(pR,{credited:true});add=d.amount;
+    });
+    if(add)toast("৳"+add+" ওয়ালেটে যোগ হয়েছে ✓");
+  }catch(e){console.warn("credit",e)}
+  crediting.delete(trx);
 }
 function renderHead(){const li=!!S.user;$("#wal").hidden=!li;$("#hl").hidden=li;$("#bal").textContent=S.bal}
 function need(next){if(S.user)return true;S.after=next||null;go("auth");return false}
