@@ -245,6 +245,7 @@ const firebaseConfig={apiKey:"AIzaSyC_8lC3t09Rl_5rTHVYAzVKKyAuxUmhDIU",authDomai
    users/{uid} {balance} | orders {uid,orderId,product,days,label,price,cost,method,status(pending|completed|rejected),key,createdAt} */
 const $=s=>document.querySelector(s);
 const S={uid:null,db:null,settings:{name:"Panel Galaxy Store",payLinks:{},payEnabled:{}},products:[],banners:[],bal:0,p:null,pl:null,m:"wallet",demo:false,user:null,auth:null,after:null,regName:""};
+const DEMO={products:[{id:"d1",name:"Headshot Panel",tag:"HOT",plans:[{days:1,price:20,stock:5,keys:["DEMO-1D-KEY"]},{days:3,price:50,stock:3,keys:["DEMO-3D-KEY"]},{days:7,price:100,stock:0,keys:[]},{days:30,price:300,stock:2,keys:["DEMO-30D-KEY"]}]},{id:"d2",name:"Aimlock Panel",tag:"নতুন",plans:[{days:1,price:30,stock:2,keys:["DEMO-A1"]},{days:7,price:150,stock:4,keys:["DEMO-A7"]}]},{id:"d3",name:"ESP Panel",plans:[{days:3,price:70,stock:2,keys:["DEMO-E3"]}]}],banners:[{title:"বিশেষ অফার চলছে!",sub:"আজই আপনার প্যানেল নিন"},{title:"কিভাবে কিনবেন?",sub:"ভিডিও দেখুন"},{title:"নতুন প্যানেল এসেছে",sub:"স্টক সীমিত"}]};
 
 const toast=t=>{const e=$("#toast");e.textContent=t;e.classList.add("on");setTimeout(()=>e.classList.remove("on"),1800)};
 const copy=async t=>{try{await navigator.clipboard.writeText(t)}catch{const a=document.createElement("textarea");a.value=t;document.body.append(a);a.select();document.execCommand("copy");a.remove()}toast("কপি হয়েছে ✓")};
@@ -262,7 +263,9 @@ async function init(){
     const st=await getDoc(doc(S.db,"settings","site"));if(st.exists())S.settings={...S.settings,...st.data()};
     S.products=(await getDocs(collection(S.db,"products"))).docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.order||0)-(b.order||0));
     S.banners=(await getDocs(collection(S.db,"banners"))).docs.map(d=>d.data()).filter(b=>!b.off).sort((a,b)=>(a.order||0)-(b.order||0));
-  }catch(e){console.warn("Firebase error",e);S.err=e.code||e.message||"unknown"}
+  }catch(e){console.warn("Firebase unavailable, demo mode",e)}
+  if(!S.products.length){S.demo=true;S.products=DEMO.products;S.user={uid:"demo",email:"demo@example.com",displayName:"ডেমো ইউজার"};S.uid="demo";S.bal=+localStorage.pg_bal||200;renderHead()}
+  if(!S.banners.length)S.banners=DEMO.banners;
   applySettings();renderHome();startSlider();
   history.replaceState({v:"exit"},"");history.pushState({v:"home"},"");
 }
@@ -276,13 +279,12 @@ function applySettings(){
 
 function renderHome(){
   $("#grid").innerHTML=S.products.map((p,i)=>{const lo=Math.min(...(p.plans?.length?p.plans:[{price:0}]).map(x=>x.price));
-    return `<div class="pc" style="--i:${i}"><div class="pi">${p.tag?`<span class="hot">${esc(p.tag)}</span>`:""}${p.img?`<img src="${esc(p.img)}" alt="">`:'<span class="g">🎮</span>'}</div><div class="pb"><div class="pn">${esc(p.name)}</div><div class="pp">শুরু <b>৳${lo}</b> থেকে</div><button class="buy" data-i="${i}">এখনই কিনুন</button></div></div>`}).join("")||(S.err?`<div class="empty" style="grid-column:1/-1">⚠️ সার্ভার থেকে প্রোডাক্ট লোড হয়নি<br><span class="num" style="font-size:12px">${esc(S.err)}</span><br><button class="cp" style="margin-top:10px" onclick="location.reload()">আবার চেষ্টা করুন</button></div>`:'<div class="empty" style="grid-column:1/-1">এখনো কোনো প্রোডাক্ট নেই</div>');
+    return `<div class="pc" style="--i:${i}"><div class="pi">${p.tag?`<span class="hot">${esc(p.tag)}</span>`:""}${p.img?`<img src="${esc(p.img)}" alt="">`:'<span class="g">🎮</span>'}</div><div class="pb"><div class="pn">${esc(p.name)}</div><div class="pp">শুরু <b>৳${lo}</b> থেকে</div><button class="buy" data-i="${i}">এখনই কিনুন</button></div></div>`}).join("")||'<div class="empty">এখনো কোনো প্রোডাক্ট নেই</div>';
   document.querySelectorAll(".buy").forEach(b=>b.onclick=()=>{S.p=S.products[b.dataset.i];go("plans")});
 }
 let si=0,st,sx=null;
 function startSlider(){
   const n=S.banners.length;
-  if(!n){$("#sl").style.display="none";return}
   $("#tr").innerHTML=S.banners.map((b,i)=>`<div class="bn" data-i="${i}">${b.img?`<img src="${esc(b.img)}" alt="">`:""}<span>${esc(b.title||"")}</span>${b.sub?`<em>${esc(b.sub)}</em>`:""}</div>`).join("");
   $("#dots").innerHTML=S.banners.map(()=>"<i></i>").join("");
   const to=k=>{si=(k+n)%n;$("#tr").style.transform=`translateX(-${si*100}%)`;document.querySelectorAll("#dots i").forEach((d,i)=>d.classList.toggle("on",i==si))};
@@ -301,14 +303,23 @@ function show(v){views.forEach(x=>$("#v-"+x).classList.toggle("on",x==v));scroll
   if(v=="plans")renderPlans();if(v=="pay")renderPay();if(v=="orders")renderOrders();if(v=="profile")renderProfile()}
 function go(v){history.pushState({v},"");show(v)}
 window.goHome=()=>{S.p=S.pl=null;history.pushState({v:"home"},"");show("home")};
+let leaving=false;
 addEventListener("popstate",e=>{
+  if(leaving)return;
   const v=e.state&&e.state.v;
   if(v=="exit"){$("#exit").classList.add("on");history.pushState({v:"home"},"");show("home")}
   else if(v=="load"||v=="done"||((v=="plans"||v=="pay")&&!S.p)||(v=="pay"&&!S.pl))show("home");
   else if(v)show(v);
 });
 $("#en").onclick=()=>$("#exit").classList.remove("on");
-$("#ey").onclick=()=>{$("#exit").classList.remove("on");history.go(-2)};
+$("#ey").onclick=()=>{
+  $("#exit").classList.remove("on");
+  leaving=true;
+  history.go(-2);
+  /* আগের পেজ না থাকলে (নতুন ট্যাব/অ্যাপ) বিকল্প উপায়ে বের হও */
+  setTimeout(()=>{try{window.close()}catch(_){}},250);
+  setTimeout(()=>{location.replace("about:blank")},600);
+};
 $("#nh").onclick=()=>{if(!$("#v-home").classList.contains("on"))goHome()};
 $("#no").onclick=()=>{if($("#v-orders").classList.contains("on"))return;const nx=()=>go("orders");if(need(nx))nx()};
 $("#np").onclick=()=>{if(!$("#v-profile").classList.contains("on"))go("profile")};
@@ -351,7 +362,8 @@ async function confirmPay(){
   try{
     if(S.m=="wallet"){
       let key;
-      key=await runTransaction(S.db,async t=>{
+      if(S.demo){await wait(1800);key=S.pl.keys?.[0]||"DEMO-KEY";S.bal-=S.pl.price;localStorage.pg_bal=S.bal;$("#bal").textContent=S.bal}
+      else key=await runTransaction(S.db,async t=>{
         const uR=doc(S.db,"users",S.uid),pR=doc(S.db,"products",S.p.id);
         const u=await t.get(uR),p=await t.get(pR);
         const plans=p.data().plans,pl=plans.find(x=>x.days===want),b=u.exists()?u.data().balance||0:0;
@@ -367,7 +379,7 @@ async function confirmPay(){
     }else{
       const order={orderId:oid,product:S.p.name,days:S.pl.days,label:lb(S.pl),price:S.pl.price,cost:S.pl.cost||0,method:S.m};
       await wait(2400);
-      if(!(await verifyExternalPayment(order)))try{await setDoc(doc(S.db,"orders",oid),{...order,uid:S.uid,status:"pending",key:"",createdAt:serverTimestamp()})}catch{}
+      if(!(await verifyExternalPayment(order))&&!S.demo)try{await setDoc(doc(S.db,"orders",oid),{...order,uid:S.uid,status:"pending",key:"",createdAt:serverTimestamp()})}catch{}
       clearInterval(tm);done(oid,null);
     }
   }catch(e){clearInterval(tm);history.back();toast(e.message||"ব্যর্থ হয়েছে")}
@@ -384,7 +396,7 @@ async function renderOrders(){
   $("#my-uid").textContent=S.uid||"";
   const box=$("#ord-list");box.innerHTML='<div class="sk" style="height:110px"></div>';
   let list=[];
-  try{list=(await getDocs(query(collection(S.db,"orders"),where("uid","==",S.uid)))).docs.map(d=>d.data()).sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0))}catch{}
+  if(!S.demo)try{list=(await getDocs(query(collection(S.db,"orders"),where("uid","==",S.uid)))).docs.map(d=>d.data()).sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0))}catch{}
   const sn={completed:["সম্পন্ন","in"],pending:["পেন্ডিং","wtg"],rejected:["বাতিল","no"]};
   box.innerHTML=list.map(o=>{const s=sn[o.status]||["পেন্ডিং","wtg"];return `<div class="box"><div class="row"><b>${esc(o.product)} · ${esc(o.label||dayLabel(o.days))}</b><b class="num" style="color:var(--teal)">৳${o.price}</b></div>
    <div class="row"><span style="color:var(--mut)">আইডি: <span class="num">${esc(o.orderId)}</span></span><button class="cp" onclick="cpy('${esc(o.orderId)}')">কপি</button></div>
@@ -395,6 +407,7 @@ async function renderOrders(){
 let unsubBal=null,authMode="in";
 function watchAuth(){
   onAuthStateChanged(S.auth,async u=>{
+    if(S.demo)return;
     S.user=(u&&!u.isAnonymous)?u:null;S.uid=S.user?S.user.uid:null;S.bal=0;
     if(unsubBal){unsubBal();unsubBal=null}
     if(S.user){
@@ -438,6 +451,7 @@ function authDone(){
 }
 const busy=b=>{$("#au-go").disabled=b;$("#au-g").disabled=b;$("#au-go").style.opacity=b?.6:1};
 $("#au-go").onclick=async()=>{
+  if(S.demo)return setErr("ডেমো মোডে লগইন লাগে না");
   const em=$("#au-em").value.trim(),pw=$("#au-pw").value,up=authMode=="up",nm=$("#au-name").value.trim();
   setErr("");
   if(!em||!pw)return setErr("ইমেইল ও পাসওয়ার্ড দিন");
@@ -451,6 +465,7 @@ $("#au-go").onclick=async()=>{
   busy(false);
 };
 $("#au-g").onclick=async()=>{
+  if(S.demo)return setErr("ডেমো মোডে লগইন লাগে না");
   setErr("");busy(true);
   try{S.regName="";await signInWithPopup(S.auth,new GoogleAuthProvider());authDone()}catch(e){setErr(aerr(e))}
   busy(false);
@@ -478,6 +493,7 @@ function renderProfile(){
   $("#pf-ord").onclick=()=>go("orders");
   $("#pf-dep").onclick=()=>$("#dep").click();
   $("#pf-out").onclick=async()=>{
+    if(S.demo){S.user=null;S.uid=null;renderHead();toast("লগআউট হয়েছে");return goHome()}
     try{await signOut(S.auth);toast("লগআউট হয়েছে");goHome()}catch(e){toast("ব্যর্থ হয়েছে")}
   };
 }
