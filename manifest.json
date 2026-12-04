@@ -1,0 +1,26 @@
+{
+  "name": "Panel Galaxy Store",
+  "short_name": "Panel Galaxy",
+  "description": "প্রিমিয়াম প্যানেল, ইনস্ট্যান্ট ডেলিভারি",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#fbf7ec",
+  "theme_color": "#0b7a75",
+  "lang": "bn",
+  "icons": [
+    {
+      "src": "https://i.postimg.cc/DZ3QbDyq/6287285759014278663.jpg",
+      "sizes": "192x192",
+      "type": "image/jpeg",
+      "purpose": "any"
+    },
+    {
+      "src": "https://i.postimg.cc/DZ3QbDyq/6287285759014278663.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any"
+    }
+  ]
+}
