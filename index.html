@@ -255,6 +255,8 @@ h2{font:700 18px Sora,'Hind Siliguri';margin:4px 2px 12px;letter-spacing:-.2px}
 <nav class="nav"><button id="nh" class="on"><svg viewBox="0 0 24 24"><path d="m3 11 9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>হোম</button><button id="no"><svg viewBox="0 0 24 24"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg>অর্ডার</button><button id="np"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>প্রোফাইল</button></nav>
 <div class="md" id="exit"><div><div style="font-size:38px">👋</div><b style="font-size:18px">ওয়েবসাইট থেকে বের হবেন?</b><div class="b"><button id="ey" style="background:var(--red);color:#fff">হ্যাঁ</button><button id="en" style="background:#e9efe6">না</button></div></div></div>
 <div class="md" id="depmd"><div><div style="font-size:34px">💰</div><b style="font-size:18px">ডিপোজিট করুন</b><div class="pp" style="margin:6px 0 10px">কত টাকা যোগ করবেন? (সর্বনিম্ন ৳১০)</div><input id="dep-amt" type="number" inputmode="numeric" min="10" max="50000" placeholder="যেমন: 100" style="width:100%;font:inherit;border:1.5px solid var(--line);border-radius:14px;padding:12px;text-align:center"><div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:10px" id="dep-chips"></div><div class="b"><button id="dep-no" style="background:#e9efe6">বাতিল</button><button id="dep-go" style="background:linear-gradient(135deg,var(--teal),var(--em));color:#fff">এগিয়ে যান</button></div></div></div>
+<div id="bn" style="position:fixed;inset:0;z-index:300;background:#0e2a2ee6;backdrop-filter:blur(6px);display:none;place-items:center;padding:20px"><div style="background:#fffdf6;border-radius:24px;padding:26px;max-width:330px;width:100%;text-align:center"><div style="font-size:44px">🚫</div><b style="font-size:19px;display:block;margin-top:6px">আপনার অ্যাকাউন্ট ব্যান করা হয়েছে</b><div style="color:var(--mut);margin-top:8px;font-size:14px">ভুল মনে হলে সাপোর্টে যোগাযোগ করুন।</div><button id="bn-out" style="margin-top:16px;width:100%;padding:12px;border-radius:14px;font-weight:700;background:var(--red);color:#fff">লগআউট</button></div></div>
+<style>#bn.on{display:grid!important}</style>
 <div class="toast" id="toast"></div>
 <div id="splash"><i class="b1"></i><i class="b2"></i><i class="b3"></i>
  <div class="sp-in"><div class="sp-lg"><i></i><i></i><div id="sp-logo">PG</div></div>
@@ -384,6 +386,7 @@ addEventListener("popstate",e=>{
   else if(v=="load"||v=="done"||((v=="plans"||v=="pay")&&!S.p)||(v=="pay"&&!S.pl))show("home");
   else if(v)show(v);
 });
+$("#bn-out").onclick=()=>signOut(S.auth);
 $("#en").onclick=()=>$("#exit").classList.remove("on");
 $("#ey").onclick=()=>{$("#exit").classList.remove("on");history.go(-2)};
 $("#nh").onclick=()=>{if(!$("#v-home").classList.contains("on"))goHome()};
@@ -452,6 +455,7 @@ async function buyWallet(prod,days){
     const pl=(p.data().plans||[]).find(x=>x.days===days),b=u.exists()?u.data().balance||0:0;
     if(!pl)throw new Error("প্ল্যান পাওয়া যায়নি");
     if(pl.off)throw new Error("প্ল্যানটি বন্ধ আছে");
+    if(u.exists()&&u.data().banned)throw new Error("আপনার অ্যাকাউন্ট ব্যান করা হয়েছে");
     if(b<pl.price)throw new Error("ব্যালেন্স কম");
     const ks=kp.exists()?[...(kp.data().keys||[])]:[];
     if(!ks.length)throw new Error("স্টক আউট");
@@ -525,7 +529,7 @@ function watchAuth(){
     if(S.user){
       await ensureUserDoc(S.user);
       unsubPay=onSnapshot(query(collection(S.db,"payments"),where("uid","==",S.uid)),sn=>{sn.docs.forEach(d=>{const p=d.data();if(p.status==="confirmed"&&p.credited!==true)creditPayment(d.id);else if(p.status==="confirmed")intentCheck(p)})},()=>{});
-      unsubBal=onSnapshot(doc(S.db,"users",S.uid),d=>{S.bal=d.exists()?d.data().balance||0:0;renderHead();
+      unsubBal=onSnapshot(doc(S.db,"users",S.uid),d=>{S.bal=d.exists()?d.data().balance||0:0;S.banned=d.exists()&&!!d.data().banned;renderHead();
         if($("#v-profile").classList.contains("on"))renderProfile();if($("#v-pay").classList.contains("on")&&S.p&&S.pl)renderPay()},()=>{});
     }
     renderHead();
@@ -546,7 +550,7 @@ async function creditPayment(trx){
     await runTransaction(S.db,async t=>{
       const p=await t.get(pR),d=p.data();
       if(!d||d.status!=="confirmed"||d.credited===true||d.uid!==S.uid)return;
-      const u=await t.get(uR);if(!u.exists())return;
+      const u=await t.get(uR);if(!u.exists()||u.data().banned)return;
       t.update(uR,{balance:(u.data().balance||0)+d.amount,lastTrx:trx});
       t.update(pR,{credited:true});add=d.amount;pd=d;
     });
@@ -554,7 +558,7 @@ async function creditPayment(trx){
   }catch(e){console.warn("credit",e)}
   crediting.delete(trx);
 }
-function renderHead(){const li=!!S.user;$("#wal").hidden=!li;$("#hl").hidden=li;$("#bal").textContent=S.bal}
+function renderHead(){const li=!!S.user;$("#bn").classList.toggle("on",li&&!!S.banned);$("#wal").hidden=!li;$("#hl").hidden=li;$("#bal").textContent=S.bal}
 function need(next){if(S.user)return true;S.after=next||null;go("auth");return false}
 
 const AE={"auth/invalid-credential":"ইমেইল বা পাসওয়ার্ড ভুল","auth/wrong-password":"পাসওয়ার্ড ভুল","auth/user-not-found":"এই ইমেইলে কোনো অ্যাকাউন্ট নেই, রেজিস্টার করুন","auth/invalid-email":"ইমেইল সঠিক নয়","auth/email-already-in-use":"এই ইমেইলে আগেই অ্যাকাউন্ট আছে, লগইন করুন","auth/weak-password":"পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের দিন","auth/too-many-requests":"অনেকবার চেষ্টা হয়েছে, একটু পরে আবার চেষ্টা করুন","auth/network-request-failed":"ইন্টারনেট সংযোগ চেক করুন","auth/popup-closed-by-user":"","auth/cancelled-popup-request":"","auth/popup-blocked":"পপআপ ব্লক হয়েছে, ব্রাউজারে অনুমতি দিন","auth/unauthorized-domain":"এই ওয়েবসাইটের ডোমেইন Firebase-এ অনুমোদিত নয়","auth/operation-not-allowed":"এই লগইন পদ্ধতি Firebase-এ চালু নেই"};
