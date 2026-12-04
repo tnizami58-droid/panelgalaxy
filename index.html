@@ -266,6 +266,7 @@ h2{font:700 18px Sora,'Hind Siliguri';margin:4px 2px 12px;letter-spacing:-.2px}
 <div class="md" id="depmd"><div><div style="font-size:34px">💰</div><b style="font-size:18px">ডিপোজিট করুন</b><div class="pp" style="margin:6px 0 10px">কত টাকা যোগ করবেন? (সর্বনিম্ন ৳১০)</div><input id="dep-amt" type="number" inputmode="numeric" min="10" max="50000" placeholder="যেমন: 100" style="width:100%;font:inherit;border:1.5px solid var(--line);border-radius:14px;padding:12px;text-align:center"><div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:10px" id="dep-chips"></div><div class="b"><button id="dep-no" style="background:#e9efe6">বাতিল</button><button id="dep-go" style="background:linear-gradient(135deg,var(--teal),var(--em));color:#fff">এগিয়ে যান</button></div></div></div>
 <div id="bn" style="position:fixed;inset:0;z-index:300;background:#0e2a2ef0;backdrop-filter:blur(8px);display:none;place-items:center;padding:20px"><div style="background:#fffdf6;border-radius:26px;padding:26px 22px;max-width:350px;width:100%;text-align:center;animation:pop .4s cubic-bezier(.2,1.2,.4,1) both"><div style="font-size:48px">🚫</div><b style="font-size:20px;display:block;margin-top:6px;color:var(--red)">আপনার অ্যাকাউন্ট ব্যান করা হয়েছে</b><div style="color:var(--mut);margin-top:8px;font-size:14px">ভুল মনে হলে নিচের ইউজার আইডি কপি করে অ্যাডমিনকে হোয়াটসঅ্যাপে মেসেজ করুন।</div><div id="bn-d" style="margin-top:14px;background:#f2ecd9;border-radius:16px;padding:12px;font-size:14px;word-break:break-all"></div><a id="bn-wa" href="#" target="_blank" rel="noopener" style="display:block;margin-top:14px;padding:13px;border-radius:14px;font-weight:700;color:#fff;background:linear-gradient(135deg,#2fe074,#14b855);text-decoration:none">💬 অ্যাডমিনকে মেসেজ করুন</a><button id="bn-out" style="margin-top:10px;width:100%;padding:12px;border-radius:14px;font-weight:700;background:#e9efe6">লগআউট</button></div></div>
 <style>#bn.on{display:grid!important}</style>
+<div class="md" id="pnm"><div><div style="font-size:38px">🔔</div><b style="font-size:18px">নোটিফিকেশন চালু করবেন?</b><div style="color:var(--mut);margin-top:8px;font-size:14px">ফ্রি অফার, নতুন প্যানেল আর গুরুত্বপূর্ণ আপডেট সাথে সাথে ফোনে পেয়ে যাবেন।</div><div class="b"><button id="pn-no" style="background:#e9efe6">পরে</button><button id="pn-yes" style="background:linear-gradient(135deg,var(--teal),var(--em));color:#fff">চালু করুন</button></div></div></div>
 <div class="toast" id="toast"></div>
 <div id="splash"><i class="b1"></i><i class="b2"></i><i class="b3"></i>
  <div class="sp-in"><div class="sp-lg"><i></i><i></i><div id="sp-logo">PG</div></div>
@@ -277,6 +278,7 @@ h2{font:700 18px Sora,'Hind Siliguri';margin:4px 2px 12px;letter-spacing:-.2px}
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAuth,onAuthStateChanged,GoogleAuthProvider,signInWithPopup,signInWithEmailAndPassword,createUserWithEmailAndPassword,updateProfile,sendPasswordResetEmail,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getMessaging,getToken,onMessage,isSupported} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging.js";
 import {getFirestore,doc,getDoc,setDoc,collection,getDocs,query,where,runTransaction,serverTimestamp,onSnapshot} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig={apiKey:"AIzaSyDgzPqggF4syaD7wu0FyNm_czBhJvfLyyE",authDomain:"tttuu-55c78.firebaseapp.com",projectId:"tttuu-55c78",storageBucket:"tttuu-55c78.firebasestorage.app",messagingSenderId:"679520972919",appId:"1:679520972919:web:e2b176c7249aadc2e31672"};
@@ -316,7 +318,7 @@ setTimeout(()=>{if(!splashDone)hideSplash()},SPLASH_MAX+3000);
 
 async function init(){
   try{
-    const app=initializeApp(firebaseConfig);S.db=getFirestore(app);
+    const app=initializeApp(firebaseConfig);S.app=app;S.db=getFirestore(app);
     S.auth=getAuth(app);watchAuth();
     const st=await getDoc(doc(S.db,"settings","site"));if(st.exists())S.settings={...S.settings,...st.data()};
     S.products=(await getDocs(collection(S.db,"products"))).docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.order||0)-(b.order||0));
@@ -542,10 +544,38 @@ function watchAuth(){
         if($("#v-profile").classList.contains("on"))renderProfile();if($("#v-pay").classList.contains("on")&&S.p&&S.pl)renderPay()},()=>{});
     }
     renderHead();
+    if(S.user)pushInit();
     if($("#v-profile").classList.contains("on"))renderProfile();
     if($("#v-orders").classList.contains("on"))renderOrders();
   });
 }
+/* ---------- নোটিফিকেশন (FCM) ---------- */
+const VAPID="BNm1eJG_kCYI7jQjjit0KQW0XNxtFL3ihZGLerDHdyJigc3rX3Dizp3psF704ejOSNfxpOPLo0haYI7U0FvaBiM";
+let pushBound=false;
+async function pushRegister(){
+  try{
+    if(!(await isSupported()))return;
+    const reg=await navigator.serviceWorker.register("/sw.js");await navigator.serviceWorker.ready;
+    const m=getMessaging(S.app);
+    if(!pushBound){pushBound=true;onMessage(m,p=>{const d=p.data||{};toast((d.title?d.title+" — ":"")+(d.body||""))})}
+    const tk=await getToken(m,{vapidKey:VAPID,serviceWorkerRegistration:reg});
+    if(!tk||!S.user)return;
+    const key=S.uid+"|"+tk;
+    try{if(localStorage.getItem("pg_tk")===key)return}catch{}
+    const idt=await S.user.getIdToken();
+    const r=await fetch("/api/register",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+idt},body:JSON.stringify({token:tk})});
+    if(r.ok)try{localStorage.setItem("pg_tk",key)}catch{}
+  }catch(e){console.warn("push",e)}
+}
+function pushInit(){
+  if(!("Notification"in window)||!("serviceWorker"in navigator))return;
+  if(Notification.permission==="granted"){pushRegister();return}
+  if(Notification.permission!=="default")return;
+  try{const t=+localStorage.getItem("pg_pn");if(t&&Date.now()-t<3*864e5)return}catch{}
+  setTimeout(()=>{if(S.user&&Notification.permission==="default"&&!S.banned)$("#pnm").classList.add("on")},9000);
+}
+$("#pn-no").onclick=()=>{$("#pnm").classList.remove("on");try{localStorage.setItem("pg_pn",Date.now())}catch{}};
+$("#pn-yes").onclick=async()=>{$("#pnm").classList.remove("on");try{const p=await Notification.requestPermission();if(p==="granted"){toast("নোটিফিকেশন চালু হয়েছে ✓");pushRegister()}}catch{}};
 async function ensureUserDoc(u){
   try{const r=doc(S.db,"users",u.uid);
     if(!(await getDoc(r)).exists())await setDoc(r,{balance:0,email:u.email||"",name:S.regName||u.displayName||"",createdAt:serverTimestamp()})}
