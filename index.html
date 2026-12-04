@@ -183,6 +183,15 @@ h2{font:700 18px Sora,'Hind Siliguri';margin:4px 2px 12px;letter-spacing:-.2px}
 @keyframes spBar{from{width:0}to{width:92%}}
 @keyframes spDot{0%,100%{transform:translateY(0);opacity:.5}50%{transform:translateY(-8px);opacity:1}}
 </style>
+<link rel="manifest" href="/manifest.json"><meta name="theme-color" content="#0b7a75"><link rel="apple-touch-icon" href="https://i.postimg.cc/DZ3QbDyq/6287285759014278663.jpg">
+<style>
+#ib{position:fixed;left:10px;right:10px;top:calc(10px + env(safe-area-inset-top,0px));z-index:250;display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:20px;background:#0e2a2ef2;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#fff;box-shadow:0 18px 40px -14px #000a;transform:translateY(-150%);transition:transform .5s cubic-bezier(.2,1.1,.4,1),opacity .3s;touch-action:pan-y;max-width:520px;margin:auto}
+#ib.on{transform:translateY(0)}#ib.drag{transition:none}#ib[hidden]{display:none}
+#ib img{width:46px;height:46px;border-radius:12px;object-fit:cover;flex:none;pointer-events:none}
+#ib .t{flex:1;min-width:0;line-height:1.25}#ib .t b{display:block;font-size:15px}#ib .t span{font-size:12.5px;opacity:.75}
+#ib a,#ib button{flex:none;border-radius:30px;padding:9px 16px;font-weight:700;font-size:13.5px;background:linear-gradient(135deg,#0b7a75,#0fa37f);color:#fff;text-decoration:none;font-family:inherit}
+#ib a.apk{background:#ffffff22}
+</style>
 </head>
 <body>
 <div class="aur"><i></i><i></i><i></i></div>
@@ -255,7 +264,7 @@ h2{font:700 18px Sora,'Hind Siliguri';margin:4px 2px 12px;letter-spacing:-.2px}
 <nav class="nav"><button id="nh" class="on"><svg viewBox="0 0 24 24"><path d="m3 11 9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>হোম</button><button id="no"><svg viewBox="0 0 24 24"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg>অর্ডার</button><button id="np"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>প্রোফাইল</button></nav>
 <div class="md" id="exit"><div><div style="font-size:38px">👋</div><b style="font-size:18px">ওয়েবসাইট থেকে বের হবেন?</b><div class="b"><button id="ey" style="background:var(--red);color:#fff">হ্যাঁ</button><button id="en" style="background:#e9efe6">না</button></div></div></div>
 <div class="md" id="depmd"><div><div style="font-size:34px">💰</div><b style="font-size:18px">ডিপোজিট করুন</b><div class="pp" style="margin:6px 0 10px">কত টাকা যোগ করবেন? (সর্বনিম্ন ৳১০)</div><input id="dep-amt" type="number" inputmode="numeric" min="10" max="50000" placeholder="যেমন: 100" style="width:100%;font:inherit;border:1.5px solid var(--line);border-radius:14px;padding:12px;text-align:center"><div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:10px" id="dep-chips"></div><div class="b"><button id="dep-no" style="background:#e9efe6">বাতিল</button><button id="dep-go" style="background:linear-gradient(135deg,var(--teal),var(--em));color:#fff">এগিয়ে যান</button></div></div></div>
-<div id="bn" style="position:fixed;inset:0;z-index:300;background:#0e2a2ee6;backdrop-filter:blur(6px);display:none;place-items:center;padding:20px"><div style="background:#fffdf6;border-radius:24px;padding:26px;max-width:330px;width:100%;text-align:center"><div style="font-size:44px">🚫</div><b style="font-size:19px;display:block;margin-top:6px">আপনার অ্যাকাউন্ট ব্যান করা হয়েছে</b><div style="color:var(--mut);margin-top:8px;font-size:14px">ভুল মনে হলে সাপোর্টে যোগাযোগ করুন।</div><button id="bn-out" style="margin-top:16px;width:100%;padding:12px;border-radius:14px;font-weight:700;background:var(--red);color:#fff">লগআউট</button></div></div>
+<div id="bn" style="position:fixed;inset:0;z-index:300;background:#0e2a2ef0;backdrop-filter:blur(8px);display:none;place-items:center;padding:20px"><div style="background:#fffdf6;border-radius:26px;padding:26px 22px;max-width:350px;width:100%;text-align:center;animation:pop .4s cubic-bezier(.2,1.2,.4,1) both"><div style="font-size:48px">🚫</div><b style="font-size:20px;display:block;margin-top:6px;color:var(--red)">আপনার অ্যাকাউন্ট ব্যান করা হয়েছে</b><div style="color:var(--mut);margin-top:8px;font-size:14px">ভুল মনে হলে নিচের ইউজার আইডি কপি করে অ্যাডমিনকে হোয়াটসঅ্যাপে মেসেজ করুন।</div><div id="bn-d" style="margin-top:14px;background:#f2ecd9;border-radius:16px;padding:12px;font-size:14px;word-break:break-all"></div><a id="bn-wa" href="#" target="_blank" rel="noopener" style="display:block;margin-top:14px;padding:13px;border-radius:14px;font-weight:700;color:#fff;background:linear-gradient(135deg,#2fe074,#14b855);text-decoration:none">💬 অ্যাডমিনকে মেসেজ করুন</a><button id="bn-out" style="margin-top:10px;width:100%;padding:12px;border-radius:14px;font-weight:700;background:#e9efe6">লগআউট</button></div></div>
 <style>#bn.on{display:grid!important}</style>
 <div class="toast" id="toast"></div>
 <div id="splash"><i class="b1"></i><i class="b2"></i><i class="b3"></i>
@@ -558,7 +567,7 @@ async function creditPayment(trx){
   }catch(e){console.warn("credit",e)}
   crediting.delete(trx);
 }
-function renderHead(){const li=!!S.user;$("#bn").classList.toggle("on",li&&!!S.banned);$("#wal").hidden=!li;$("#hl").hidden=li;$("#bal").textContent=S.bal}
+function renderHead(){const li=!!S.user;$("#bn").classList.toggle("on",li&&!!S.banned);if(li&&S.banned){const nm=S.user.displayName||"";$("#bn-d").innerHTML=(nm?`<div>👤 <b>${esc(nm)}</b></div>`:"")+`<div class="num" style="margin-top:6px"><b>${esc(S.uid)}</b> <button onclick="cpy('${esc(S.uid)}')" style="background:#e3f0fb;color:#1b5e9e;border-radius:10px;padding:3px 10px;font-weight:700;font-size:13px">কপি</button></div>`;const h=$("#wa").href;$("#bn-wa").href=/wa\.me/.test(h)?h+"?text="+encodeURIComponent("আমার অ্যাকাউন্ট ব্যান করা হয়েছে। ইউজার আইডি: "+S.uid):h}$("#wal").hidden=!li;$("#hl").hidden=li;$("#bal").textContent=S.bal}
 function need(next){if(S.user)return true;S.after=next||null;go("auth");return false}
 
 const AE={"auth/invalid-credential":"ইমেইল বা পাসওয়ার্ড ভুল","auth/wrong-password":"পাসওয়ার্ড ভুল","auth/user-not-found":"এই ইমেইলে কোনো অ্যাকাউন্ট নেই, রেজিস্টার করুন","auth/invalid-email":"ইমেইল সঠিক নয়","auth/email-already-in-use":"এই ইমেইলে আগেই অ্যাকাউন্ট আছে, লগইন করুন","auth/weak-password":"পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের দিন","auth/too-many-requests":"অনেকবার চেষ্টা হয়েছে, একটু পরে আবার চেষ্টা করুন","auth/network-request-failed":"ইন্টারনেট সংযোগ চেক করুন","auth/popup-closed-by-user":"","auth/cancelled-popup-request":"","auth/popup-blocked":"পপআপ ব্লক হয়েছে, ব্রাউজারে অনুমতি দিন","auth/unauthorized-domain":"এই ওয়েবসাইটের ডোমেইন Firebase-এ অনুমোদিত নয়","auth/operation-not-allowed":"এই লগইন পদ্ধতি Firebase-এ চালু নেই"};
@@ -629,6 +638,37 @@ function renderProfile(){
 }
 setMode("in");
 init();
+</script>
+<div id="ib" hidden><img src="https://i.postimg.cc/DZ3QbDyq/6287285759014278663.jpg" alt=""><div class="t"><b>Panel Galaxy Store</b><span id="ib-s">অ্যাপ ইনস্টল করুন, আরও দ্রুত ব্যবহার করুন</span></div><a class="apk" id="ib-a" hidden download>APK</a><button id="ib-i" hidden>ইনস্টল</button></div>
+<script>
+(()=>{
+/* ====== সেটিংস: APK লিংক থাকলে নিচে বসান (ফাঁকা রাখলে APK বাটন আসবে না) ====== */
+const APK_URL="";
+const KEY="pg_pwa_x",DAYS=3;
+if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{}));
+if(matchMedia("(display-mode: standalone)").matches||navigator.standalone)return;
+try{const t=+localStorage.getItem(KEY);if(t&&Date.now()-t<DAYS*864e5)return}catch{}
+const bar=document.getElementById("ib"),bi=document.getElementById("ib-i"),ba=document.getElementById("ib-a"),bs=document.getElementById("ib-s");
+const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);let ev=null,tm=null,shown=false;
+if(APK_URL){ba.href=APK_URL;ba.hidden=false}
+function show(){if(shown)return;shown=true;bar.hidden=false;requestAnimationFrame(()=>requestAnimationFrame(()=>bar.classList.add("on")))}
+function hide(save){bar.classList.remove("on");bar.style.transform="";bar.style.opacity="";setTimeout(()=>{bar.hidden=true;shown=false},550);if(save)try{localStorage.setItem(KEY,Date.now())}catch{}}
+function schedule(){clearTimeout(tm);tm=setTimeout(show,Math.max(1500,6500-performance.now()))}
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();ev=e;bi.hidden=false;schedule()});
+addEventListener("appinstalled",()=>{hide(true)});
+if(ios){bs.textContent="Safari-তে Share চেপে “Add to Home Screen” দিন";schedule()}
+else if(APK_URL)schedule();
+bi.onclick=async()=>{if(!ev)return;ev.prompt();try{await ev.userChoice}catch{}ev=null;hide(true)};
+ba.onclick=()=>setTimeout(()=>hide(true),400);
+/* সোয়াইপ করে সরানো */
+let x0=null,dx=0;
+bar.addEventListener("pointerdown",e=>{if(e.target.closest("button,a"))return;x0=e.clientX;dx=0;bar.classList.add("drag");try{bar.setPointerCapture(e.pointerId)}catch{}});
+bar.addEventListener("pointermove",e=>{if(x0===null)return;dx=e.clientX-x0;bar.style.transform=`translateX(${dx}px)`;bar.style.opacity=Math.max(.2,1-Math.abs(dx)/260)});
+const end=()=>{if(x0===null)return;x0=null;bar.classList.remove("drag");
+  if(Math.abs(dx)>70){bar.style.transform=`translateX(${dx>0?"120%":"-120%"})`;bar.style.opacity="0";hide(true)}
+  else{bar.style.transform="";bar.style.opacity=""}};
+bar.addEventListener("pointerup",end);bar.addEventListener("pointercancel",end);
+})();
 </script>
 </body>
 </html>
