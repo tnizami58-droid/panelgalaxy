@@ -308,8 +308,10 @@ const dayLabel=d=>d>=30&&d%30==0?d/30+" মাস":(d<1?Math.round(d*24)+" ঘ�
 const lb=x=>x.label||dayLabel(x.days);
 const inStock=x=>x.stock>0&&!x.off;
 const FREE_CAT="ফ্রি প্যানেল";
-const offerOn=p=>{const o=p&&p.offer;return !!(o&&o.type==="discount"&&o.pct>=1&&o.pct<=100&&(!o.until||Date.now()<o.until))};
-const freeOn=p=>{const o=p&&p.offer;return !!(o&&o.type==="free"&&(!o.until||Date.now()<o.until))};
+const qtyOf=p=>{const q=p&&p.offer&&p.offer.qty;return Number.isInteger(q)&&q>0?q:null};
+const qOut=p=>{const q=qtyOf(p);return q!==null&&(p._used||0)>=q};
+const offerOn=p=>{const o=p&&p.offer;return !!(o&&o.type==="discount"&&o.pct>=1&&o.pct<=100&&(!o.until||Date.now()<o.until)&&!qOut(p))};
+const freeOn=p=>{const o=p&&p.offer;return !!(o&&o.type==="free"&&(!o.until||Date.now()<o.until)&&!(qOut(p)&&!o.until))};
 const effPrice=(p,x)=>offerOn(p)?Math.round(x.price*(100-p.offer.pct)/100):x.price;
 const buyable=x=>inStock(x)&&x.price>0;
 const untilTxt=t=>{try{return new Date(t).toLocaleString("bn-BD",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"})}catch{return ""}};
@@ -340,6 +342,7 @@ async function init(){
     S.products=(await getDocs(collection(S.db,"products"))).docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.order||0)-(b.order||0));
     S.banners=(await getDocs(collection(S.db,"banners"))).docs.map(d=>d.data()).filter(b=>!b.off).sort((a,b)=>(a.order||0)-(b.order||0));
     await Promise.all(S.products.filter(freeOn).map(async p=>{try{const k=await getDoc(doc(S.db,"keypool",poolId(p.nid,p.offer.days)));p._left=k.exists()?(k.data().keys||[]).length:0}catch{}}));
+    await Promise.all(S.products.filter(p=>qtyOf(p)!==null).map(async p=>{try{const c=await getDoc(doc(S.db,"offercnt",p.id+"_"+p.offer.at));p._used=c.exists()?(c.data().n||0):0}catch{}}));
   }catch(e){console.warn("Firebase error",e);S.err=e.code||e.message||"unknown"}
   applySettings();renderCats();renderHome();startSlider();catAuto();
   history.replaceState({v:"exit"},"");history.pushState({v:"home"},"");
@@ -385,9 +388,9 @@ function renderHome(){
   $("#grid").innerHTML=S.products.map((p,i)=>[p,i]).filter(([p])=>!S.cat||p.cat===S.cat).map(([p,i],j)=>{
     const ok=(p.plans||[]).filter(x=>x.price>0),ins=ok.filter(x=>x.stock>0&&!x.off),src=ins.length?ins:ok;
     const lo0=src.length?Math.min(...src.map(x=>x.price)):0,lo=src.length?Math.min(...src.map(x=>effPrice(p,x))):0;
-    const fr=freeOn(p),off=offerOn(p),gone=fr&&p._left===0,none=!fr&&!off&&p.cat===FREE_CAT&&!lo0;
-    const price=fr?'<span class="frt">🎁 সম্পূর্ণ ফ্রি</span>':none?"শীঘ্রই ফ্রি অফার আসবে":off?`শুরু <s>৳${lo0}</s> <b>৳${lo}</b> থেকে`:`শুরু <b>৳${lo}</b> থেকে`;
-    const btn=fr?`<button class="buy fr" data-i="${i}"${gone?" disabled":""}>${gone?"ফ্রি শেষ":"🎁 গেট ফ্রি কি"}</button>`:`<button class="buy" data-i="${i}"${none?" disabled":""}>${none?"এখন বন্ধ":"এখনই কিনুন"}</button>`;
+    const fr=freeOn(p),off=offerOn(p),gone=fr&&(p._left===0||qOut(p)),none=!fr&&!off&&p.cat===FREE_CAT&&!lo0;
+    const price=fr?(gone?'<span class="frt" style="background:#fdecec;color:#b42318">❌ স্টক আউট</span>':'<span class="frt">🎁 সম্পূর্ণ ফ্রি'+(qtyOf(p)!==null?' · বাকি '+Math.max(0,Math.min(qtyOf(p)-(p._used||0),p._left==null?1e9:p._left))+'টি':'')+'</span>'):none?"শীঘ্রই ফ্রি অফার আসবে":off?`শুরু <s>৳${lo0}</s> <b>৳${lo}</b> থেকে`:`শুরু <b>৳${lo}</b> থেকে`;
+    const btn=fr?`<button class="buy fr" data-i="${i}"${gone?" disabled":""}>${gone?"স্টক আউট":"🎁 গেট ফ্রি কি"}</button>`:`<button class="buy" data-i="${i}"${none?" disabled":""}>${none?"এখন বন্ধ":"এখনই কিনুন"}</button>`;
     return `<div class="pc" data-pid="${esc(p.id)}" style="--i:${j}"><div class="pi">${p.tag?`<span class="hot">${esc(p.tag)}</span>`:""}${off?`<span class="dsc">-${p.offer.pct}%</span>`:""}${p.img?`<img src="${esc(p.img)}" alt="">`:'<span class="g">🎮</span>'}</div><div class="pb"><div class="pn">${esc(p.name)}</div><div class="pp">${price}</div>${(off||fr)&&p.offer.until?`<div class="tmr" data-u="${p.offer.until}"></div>`:""}${btn}</div></div>`}).join("")||(S.err?`<div class="empty" style="grid-column:1/-1">⚠️ সার্ভার থেকে প্রোডাক্ট লোড হয়নি<br><span class="num" style="font-size:12px">${esc(S.err)}</span><br><button class="cp" style="margin-top:10px" onclick="location.reload()">আবার চেষ্টা করুন</button></div>`:'<div class="empty" style="grid-column:1/-1">'+(S.cat?"এই ক্যাটাগরিতে এখনো কোনো প্রোডাক্ট নেই":"এখনো কোনো প্রোডাক্ট নেই")+'</div>');
   document.querySelectorAll(".buy").forEach(b=>b.onclick=()=>{const p=S.products[b.dataset.i];if(freeOn(p))return startFree(p);S.p=p;go("plans")});
   tickTmr();
@@ -482,7 +485,7 @@ const dropIntent=()=>{try{localStorage.removeItem(IK)}catch{}};
 
 /* ওয়ালেট থেকে কেনা: টাকা কাটা + পাসওয়ার্ড তোলা + অর্ডার সম্পন্ন — সব এক লেনদেনে */
 async function buyWallet(prod,days){
-  const oid=mkId();let gotKey="";
+  const oid=mkId();let gotKey="",cn=0,cUsed=false;
   await runTransaction(S.db,async t=>{
     const uR=doc(S.db,"users",S.uid),pR=doc(S.db,"products",prod.id);
     const u=await t.get(uR),p=await t.get(pR);
@@ -493,7 +496,10 @@ async function buyWallet(prod,days){
     if(!pl)throw new Error("প্ল্যান পাওয়া যায়নি");
     if(pl.off)throw new Error("প্ল্যানটি বন্ধ আছে");
     if(u.exists()&&u.data().banned)throw new Error("আপনার অ্যাকাউন্ট ব্যান করা হয়েছে");
-    const pr=effPrice(p.data(),pl);
+    const o0=p.data().offer;let dOn=!!(o0&&o0.type==="discount"&&o0.pct>=1&&o0.pct<=100&&(!o0.until||Date.now()<o0.until)),cR=null;
+    const q0=Number.isInteger(o0&&o0.qty)&&o0.qty>0?o0.qty:null;
+    if(dOn&&q0!==null){cR=doc(S.db,"offercnt",prod.id+"_"+o0.at);const cs=await t.get(cR);cn=cs.exists()?(cs.data().n||0):0;if(cn>=q0){dOn=false;cR=null}}
+    const pr=dOn?Math.round(pl.price*(100-o0.pct)/100):pl.price;
     if(!(pl.price>0))throw new Error("এই প্ল্যান এখন কেনা যায় না");
     if(b<pr)throw new Error("ব্যালেন্স কম");
     const ks=kp.exists()?[...(kp.data().keys||[])]:[];
@@ -501,9 +507,11 @@ async function buyWallet(prod,days){
     const key=ks.shift();
     t.update(kR,{keys:ks});
     t.update(uR,{balance:b-pr});
+    if(cR){t.set(cR,{n:cn+1,pid:prod.id,at:o0.at});cUsed=true}
     t.set(doc(S.db,"orders",oid),{uid:S.uid,orderId:oid,product:prod.name,days:pl.days,label:lb(pl),price:pr,cost:pl.cost||0,method:"wallet",status:"completed",key,poolId:pk,createdAt:serverTimestamp()});
     gotKey=key;
   });
+  if(cUsed)prod._used=cn+1;
   return {oid,key:gotKey};
 }
 /* সরাসরি পেমেন্ট সফল হলে (কনফার্মড + ওয়ালেটে যোগ) অটো কিনে পাসওয়ার্ড দেখায় */
@@ -585,7 +593,7 @@ async function runFree(it){
 }
 /* এক লেনদেনে: অর্ডার-আইডি (অফার+ইউজার) দিয়ে একবারের সীমা + পাসওয়ার্ড বক্স থেকে ১টি তোলা */
 async function claimFree(pid,at){
-  const docId="FR_"+at+"_"+S.uid,oid=mkId().replace(/^PG/,"FR");let res=null,st="শুরু";
+  const docId="FR_"+at+"_"+S.uid,oid=mkId().replace(/^PG/,"FR");let res=null,st="শুরু",lim=0,cu=0;
   try{await runTransaction(S.db,async t=>{
     const pR=doc(S.db,"products",pid),uR=doc(S.db,"users",S.uid),oR=doc(S.db,"orders",docId);
     st="প্রোডাক্ট পড়া";const p=await t.get(pR);st="ইউজার পড়া";const us=await t.get(uR);st="অর্ডার চেক (orders পড়া)";const o=await t.get(oR);
@@ -595,13 +603,17 @@ async function claimFree(pid,at){
     if(!freeOn(pd)||of.at!==at)throw new Error("এই ফ্রি অফার শেষ হয়ে গেছে");
     if(us.exists()&&us.data().banned)throw new Error("আপনার অ্যাকাউন্ট ব্যান করা হয়েছে");
     const pk=poolId(pd.nid,of.days),kR=doc(S.db,"keypool",pk);st="পাসওয়ার্ড বক্স পড়া (keypool)";const kp=await t.get(kR);st="সেভ করা (keypool/orders লেখা)";
+    const qn=Number.isInteger(of.qty)&&of.qty>0?of.qty:null;let cR=null,used=0;
+    if(qn!==null){cR=doc(S.db,"offercnt",pid+"_"+at);st="লিমিট কাউন্টার পড়া (offercnt)";const cs=await t.get(cR);used=cs.exists()?(cs.data().n||0):0;st="সেভ করা (keypool/orders/offercnt লেখা)";if(used>=qn){lim=qn;throw new Error("ফ্রি লিমিট শেষ — ইউজাররা সব নিয়ে নিয়েছে")}}
     const ks=kp.exists()?[...(kp.data().keys||[])]:[];
     if(!ks.length)throw new Error("ফ্রি পাসওয়ার্ড শেষ হয়ে গেছে");
     const key=ks.shift(),pl=(pd.plans||[]).find(x=>x.days===of.days);
     t.update(kR,{keys:ks,lastFree:docId});
+    if(cR){t.set(cR,{n:used+1,pid,at,lastRef:docId});cu=used+1}
     t.set(oR,{uid:S.uid,orderId:oid,pid,product:pd.name,days:of.days,label:pl?lb(pl):dayLabel(of.days),price:0,cost:(pl&&pl.cost)||0,method:"free",status:"completed",key,poolId:pk,createdAt:serverTimestamp()});
     res={oid,key};
-  })}catch(e){if(e&&e.code==="permission-denied")e.message="পারমিশন ফেল — ধাপ: "+st;throw e}
+  })}catch(e){const sp0=S.products.find(x=>x.id===pid);if(lim&&sp0){sp0._used=lim;renderHome()}if(e&&e.code==="permission-denied")e.message="পারমিশন ফেল — ধাপ: "+st;throw e}
+  if(cu>0){const sp1=S.products.find(x=>x.id===pid);if(sp1){sp1._used=cu;renderHome()}}
   return res;
 }
 /* নোটিফিকেশন ক্লিক: /?p=প্রোডাক্ট-আইডি → ফ্রি হলে ফ্রি ক্যাটাগরিতে, নাহলে ওই প্রোডাক্টের প্ল্যান পেজে */
