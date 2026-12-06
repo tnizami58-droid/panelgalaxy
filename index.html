@@ -598,8 +598,8 @@ async function claimFree(pid,at){
     const ks=kp.exists()?[...(kp.data().keys||[])]:[];
     if(!ks.length)throw new Error("ফ্রি পাসওয়ার্ড শেষ হয়ে গেছে");
     const key=ks.shift(),pl=(pd.plans||[]).find(x=>x.days===of.days);
-    t.update(kR,{keys:ks});
-    t.set(oR,{uid:S.uid,orderId:oid,product:pd.name,days:of.days,label:pl?lb(pl):dayLabel(of.days),price:0,cost:(pl&&pl.cost)||0,method:"free",status:"completed",key,poolId:pk,createdAt:serverTimestamp()});
+    t.update(kR,{keys:ks,lastFree:docId});
+    t.set(oR,{uid:S.uid,orderId:oid,pid,product:pd.name,days:of.days,label:pl?lb(pl):dayLabel(of.days),price:0,cost:(pl&&pl.cost)||0,method:"free",status:"completed",key,poolId:pk,createdAt:serverTimestamp()});
     res={oid,key};
   });
   return res;
