@@ -289,7 +289,7 @@ h2{font:700 18px Sora,'Hind Siliguri';margin:4px 2px 12px;letter-spacing:-.2px}
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAuth,onAuthStateChanged,GoogleAuthProvider,signInWithPopup,signInWithEmailAndPassword,createUserWithEmailAndPassword,updateProfile,sendPasswordResetEmail,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {getMessaging,getToken,onMessage,isSupported} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging.js";
-import {getFirestore,doc,getDoc,setDoc,collection,getDocs,query,where,runTransaction,serverTimestamp,onSnapshot} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {getFirestore,doc,getDoc,setDoc,collection,getDocs,deleteDoc,query,where,runTransaction,serverTimestamp,onSnapshot} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig={apiKey:"AIzaSyDgzPqggF4syaD7wu0FyNm_czBhJvfLyyE",authDomain:"tttuu-55c78.firebaseapp.com",projectId:"tttuu-55c78",storageBucket:"tttuu-55c78.firebasestorage.app",messagingSenderId:"679520972919",appId:"1:679520972919:web:e2b176c7249aadc2e31672"};
 
@@ -311,7 +311,7 @@ const FREE_CAT="ফ্রি প্যানেল";
 const qtyOf=p=>{const q=p&&p.offer&&p.offer.qty;return Number.isInteger(q)&&q>0?q:null};
 const qOut=p=>{const q=qtyOf(p);return q!==null&&(p._used||0)>=q};
 const offerOn=p=>{const o=p&&p.offer;return !!(o&&o.type==="discount"&&o.pct>=1&&o.pct<=100&&(!o.until||Date.now()<o.until)&&!qOut(p))};
-const freeOn=p=>{const o=p&&p.offer;return !!(o&&o.type==="free"&&(!o.until||Date.now()<o.until)&&!(qOut(p)&&!o.until))};
+const freeOn=p=>{const o=p&&p.offer;return !!(o&&o.type==="free"&&(!o.until||Date.now()<o.until)&&!(qOut(p)&&!o.until&&!p.isFreeCopy))};
 const effPrice=(p,x)=>offerOn(p)?Math.round(x.price*(100-p.offer.pct)/100):x.price;
 const buyable=x=>inStock(x)&&x.price>0;
 const untilTxt=t=>{try{return new Date(t).toLocaleString("bn-BD",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"})}catch{return ""}};
@@ -343,6 +343,7 @@ async function init(){
     S.banners=(await getDocs(collection(S.db,"banners"))).docs.map(d=>d.data()).filter(b=>!b.off).sort((a,b)=>(a.order||0)-(b.order||0));
     await Promise.all(S.products.filter(freeOn).map(async p=>{try{const k=await getDoc(doc(S.db,"keypool",poolId(p.nid,p.offer.days)));p._left=k.exists()?(k.data().keys||[]).length:0}catch{}}));
     await Promise.all(S.products.filter(p=>qtyOf(p)!==null).map(async p=>{try{const c=await getDoc(doc(S.db,"offercnt",p.id+"_"+p.offer.at));p._used=c.exists()?(c.data().n||0):0}catch{}}));
+    reapCopies();
   }catch(e){console.warn("Firebase error",e);S.err=e.code||e.message||"unknown"}
   applySettings();renderCats();renderHome();startSlider();catAuto();
   history.replaceState({v:"exit"},"");history.pushState({v:"home"},"");
@@ -359,6 +360,8 @@ function applySettings(){
 }
 
 /* ক্যাটাগরি স্লাইডার */
+const vis=p=>!(p.isFreeCopy&&!freeOn(p));
+function reapCopies(){const dead=S.products.filter(p=>p.isFreeCopy&&!freeOn(p));if(!dead.length)return;S.products=S.products.filter(p=>!dead.includes(p));dead.forEach(p=>{deleteDoc(doc(S.db,"products",p.id)).catch(()=>{})})}
 function renderCats(){
   const el=$("#cats"),cs=(S.settings.cats||[]).filter(Boolean);
   if(!cs.length){el.hidden=true;return}
@@ -385,7 +388,7 @@ function catAuto(){
   },2200);
 }
 function renderHome(){
-  $("#grid").innerHTML=S.products.map((p,i)=>[p,i]).filter(([p])=>!S.cat||p.cat===S.cat).map(([p,i],j)=>{
+  $("#grid").innerHTML=S.products.map((p,i)=>[p,i]).filter(([p])=>(!S.cat||p.cat===S.cat)&&vis(p)).map(([p,i],j)=>{
     const ok=(p.plans||[]).filter(x=>x.price>0),ins=ok.filter(x=>x.stock>0&&!x.off),src=ins.length?ins:ok;
     const lo0=src.length?Math.min(...src.map(x=>x.price)):0,lo=src.length?Math.min(...src.map(x=>effPrice(p,x))):0;
     const fr=freeOn(p),off=offerOn(p),gone=fr&&(p._left===0||qOut(p)),none=!fr&&!off&&(p.cat===FREE_CAT||p.isFreeCopy)&&!lo0;
@@ -558,7 +561,7 @@ function done(oid,key,paid,ttl){
 /* প্রোডাক্টের নিচের অফার টাইমার; সময় শেষ হলে অটো উধাও */
 function tickTmr(){let ex=false;const z=n=>String(n).padStart(2,"0");
   document.querySelectorAll(".tmr").forEach(e=>{const r=+e.dataset.u-Date.now();if(r<=0){ex=true;return}const t=Math.floor(r/1000),d=Math.floor(t/86400);e.textContent="⏳ "+(d?d+"দিন ":"")+z(Math.floor(t%86400/3600))+":"+z(Math.floor(t%3600/60))+":"+z(t%60)});
-  if(ex)renderHome()}
+  if(ex){reapCopies();renderHome()}}
 setInterval(tickTmr,1000);
 /* ---------- ফ্রি প্যানেল: টেলিগ্রাম খুলবে → ফিরে এলে আনলক লোডিং → পাসওয়ার্ড (প্রতি ইউজার একবার) ---------- */
 const FK="pg_free";let freeBusy=false;
