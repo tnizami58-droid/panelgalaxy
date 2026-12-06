@@ -585,23 +585,23 @@ async function runFree(it){
 }
 /* এক লেনদেনে: অর্ডার-আইডি (অফার+ইউজার) দিয়ে একবারের সীমা + পাসওয়ার্ড বক্স থেকে ১টি তোলা */
 async function claimFree(pid,at){
-  const docId="FR_"+at+"_"+S.uid,oid=mkId().replace(/^PG/,"FR");let res=null;
-  await runTransaction(S.db,async t=>{
+  const docId="FR_"+at+"_"+S.uid,oid=mkId().replace(/^PG/,"FR");let res=null,st="শুরু";
+  try{await runTransaction(S.db,async t=>{
     const pR=doc(S.db,"products",pid),uR=doc(S.db,"users",S.uid),oR=doc(S.db,"orders",docId);
-    const p=await t.get(pR),us=await t.get(uR),o=await t.get(oR);
+    st="প্রোডাক্ট পড়া";const p=await t.get(pR);st="ইউজার পড়া";const us=await t.get(uR);st="অর্ডার চেক (orders পড়া)";const o=await t.get(oR);
     if(!p.exists())throw new Error("প্রোডাক্ট পাওয়া যায়নি");
     if(o.exists()){res={oid:o.data().orderId,key:o.data().key,again:true};return}
     const pd=p.data(),of=pd.offer;
     if(!freeOn(pd)||of.at!==at)throw new Error("এই ফ্রি অফার শেষ হয়ে গেছে");
     if(us.exists()&&us.data().banned)throw new Error("আপনার অ্যাকাউন্ট ব্যান করা হয়েছে");
-    const pk=poolId(pd.nid,of.days),kR=doc(S.db,"keypool",pk),kp=await t.get(kR);
+    const pk=poolId(pd.nid,of.days),kR=doc(S.db,"keypool",pk);st="পাসওয়ার্ড বক্স পড়া (keypool)";const kp=await t.get(kR);st="সেভ করা (keypool/orders লেখা)";
     const ks=kp.exists()?[...(kp.data().keys||[])]:[];
     if(!ks.length)throw new Error("ফ্রি পাসওয়ার্ড শেষ হয়ে গেছে");
     const key=ks.shift(),pl=(pd.plans||[]).find(x=>x.days===of.days);
     t.update(kR,{keys:ks,lastFree:docId});
     t.set(oR,{uid:S.uid,orderId:oid,pid,product:pd.name,days:of.days,label:pl?lb(pl):dayLabel(of.days),price:0,cost:(pl&&pl.cost)||0,method:"free",status:"completed",key,poolId:pk,createdAt:serverTimestamp()});
     res={oid,key};
-  });
+  })}catch(e){if(e&&e.code==="permission-denied")e.message="পারমিশন ফেল — ধাপ: "+st;throw e}
   return res;
 }
 /* নোটিফিকেশন ক্লিক: /?p=প্রোডাক্ট-আইডি → ফ্রি হলে ফ্রি ক্যাটাগরিতে, নাহলে ওই প্রোডাক্টের প্ল্যান পেজে */
