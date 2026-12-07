@@ -440,7 +440,10 @@ function openPay(amount){
   const box=$("#paymd");
   const fr=document.createElement("iframe");
   fr.style.cssText="width:100%;height:100%;border:0;display:block";
-  window.__PAY={fs:{doc,setDoc,onSnapshot,serverTimestamp,runTransaction},db:S.db,auth:S.auth,get uid(){return S.uid||""},qs:"amount="+amount,enabled:pe,
+  const cl=o=>{const x={};for(const k in o)x[k]=o[k];return x};
+  const sd=(r,d,o)=>o?setDoc(r,cl(d),o):setDoc(r,cl(d));
+  const rt=(db,fn)=>runTransaction(db,t=>fn({get:r=>t.get(r),update:(r,d)=>t.update(r,cl(d)),set:(r,d,o)=>o?t.set(r,cl(d),o):t.set(r,cl(d))}));
+  window.__PAY={fs:{doc,setDoc:sd,onSnapshot,serverTimestamp,runTransaction:rt},db:S.db,auth:S.auth,get uid(){return S.uid||""},qs:"amount="+amount,enabled:pe,
     close(){box.style.display="none";box.innerHTML="";document.body.style.overflow=""}};
   fr.srcdoc=JSON.parse($("#pay-src").textContent);
   box.innerHTML="";box.appendChild(fr);box.style.display="block";document.body.style.overflow="hidden";
